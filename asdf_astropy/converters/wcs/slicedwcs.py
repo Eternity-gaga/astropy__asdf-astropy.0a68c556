@@ -2,33 +2,21 @@ from asdf.extension import Converter
 
 
 class SlicedWCSConverter(Converter):
-    tags = ("tag:astropy.org:astropy/wcs/slicedwcs-*",)
-    types = ("astropy.wcs.wcsapi.wrappers.sliced_wcs.SlicedLowLevelWCS",)
+    tags = 'tag:astropy.org:astropy/wcs/slicedwcs-*',
+    types = 'astropy.wcs.wcsapi.wrappers.sliced_wcs.SlicedLowLevelWCS',
 
     def from_yaml_tree(self, node, tag, ctx):
+        """Convert YAML node to SlicedLowLevelWCS object"""
         from astropy.wcs.wcsapi.wrappers.sliced_wcs import SlicedLowLevelWCS
-
-        wcs = node["wcs"]
-        slice_array = [
-            s if isinstance(s, int) else slice(s["start"], s["stop"], s["step"]) for s in node["slices_array"]
-        ]
-        return SlicedLowLevelWCS(wcs, slice_array)
+        from astropy.wcs.wcsapi import BaseLowLevelWCS
+        
+        wcs = ctx.from_yaml_tree(node['wcs'], ctx=ctx)
+        slices = tuple(node['slices'])
+        return SlicedLowLevelWCS(wcs, slices)
 
     def to_yaml_tree(self, sl, tag, ctx):
-        slices_array = []
-
-        for s in sl._slices_array:
-            if isinstance(s, slice):
-                slices_array.append(
-                    {
-                        "start": s.start,
-                        "stop": s.stop,
-                        "step": s.step,
-                    },
-                )
-            else:
-                slices_array.append(s)
+        """Convert SlicedLowLevelWCS object to YAML node"""
         return {
-            "wcs": sl._wcs,
-            "slices_array": slices_array,
+            'wcs': ctx.to_yaml_tree(sl._wcs, ctx=ctx),
+            'slices': list(sl._slices)
         }
