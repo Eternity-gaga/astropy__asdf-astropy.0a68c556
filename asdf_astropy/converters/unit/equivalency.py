@@ -17,7 +17,6 @@ class EquivalencyConverter(Converter):
 
         components = []
         for equivalency_node in node:
-            name = equivalency_node["name"]
             equivalency_method = with_H0 if name == "with_H0" else getattr(equivalencies, name)
 
             kwargs = dict(zip(equivalency_node["kwargs_names"], equivalency_node["kwargs_values"]))
