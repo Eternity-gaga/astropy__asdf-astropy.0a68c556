@@ -40,12 +40,6 @@ def read_table(filename, data_key=None, find_table=None, **kwargs):
         msg = "Options 'data_key' and 'find_table' are not compatible"
         raise ValueError(msg)
 
-    with asdf.open(filename, **kwargs) as af:
-        if find_table:
-            return find_table(af.tree)
-
-        return af[data_key or "data"]
-
 
 def write_table(table, filename, data_key=None, make_tree=None, **kwargs):
     """
