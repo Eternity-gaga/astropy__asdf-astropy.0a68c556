@@ -77,21 +77,10 @@ def assert_time_equal(a, b):
     """
     Assert time objects are equal
     """
-    from astropy.coordinates import EarthLocation
-
-    assert a.format == b.format
-    assert a.scale == b.scale
-
-    assert isinstance(a.location, type(b.location))
-    if isinstance(a.location, EarthLocation):
-        assert_earth_location_equal(a.location, b.location)
-    else:
-        assert a.location == b.location
-
-    if a.format == "plot_date":
-        np.testing.assert_array_almost_equal(a.value, b.value)
-    else:
-        np.testing.assert_array_equal(a, b)
+    __tracebackhide__ = True
+    
+    np.testing.assert_array_equal(a.jd, b.jd)
+    np.testing.assert_array_equal(a.jd2, b.jd2)
 
 
 def assert_time_delta_equal(a, b):

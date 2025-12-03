@@ -4,53 +4,72 @@ from asdf_astropy.converters.utils import import_type
 
 
 class FrameConverter(Converter):
+
     def __init__(self, tags, frame_type_name):
+        """Initialize the converter with specific tags and frame type name"""
+        self._tags = tags
         self._frame_type_name = frame_type_name
         self._frame_type = None
 
-        if isinstance(tags, str):
-            tags = [tags]
-        self._tags = tags
-
     @property
     def tags(self):
+        """Return the tags associated with this converter"""
         return self._tags
 
     @property
     def types(self):
-        return [self._frame_type_name]
+        """Return the frame type class that this converter handles"""
+        if self._frame_type is None:
+            self._frame_type = import_type(self._frame_type_name)
+        return [self._frame_type]
 
     @property
     def frame_type(self):
-        # Delay import until the frame class is needed to improve speed
-        # of loading the extension.
-        if self._frame_type is None:
-            self._frame_type = import_type(self._frame_type_name)
-        return self._frame_type
+        """Return the frame type name"""
+        return self._frame_type_name
 
     def to_yaml_tree(self, obj, tag, ctx):
-        node = {}
+        """Convert a frame object to a YAML tree"""
+        from astropy.units import Quantity
 
-        if obj.has_data:
-            node["data"] = obj.data
-
-        # TODO: Figure out why we can't use the frame_attributes
-        # values and document.
-        frame_attributes = {}
-        for attr in obj.frame_attributes:
-            value = getattr(obj, attr, None)
-            if value is not None:
-                frame_attributes[attr] = value
-        node["frame_attributes"] = frame_attributes
-
-        return node
+        tree = {}
+        for component in obj.get_representation_component_names():
+            value = getattr(obj, component)
+            component_tree = {
+                "value": value.value,
+                "unit": value.unit.to_string(),
+            }
+            if hasattr(value, 'wrap_angle'):
+                component_tree['wrap_angle'] = Quantity(value.wrap_angle)
+            tree[component] = component_tree
+        return tree
 
     def from_yaml_tree(self, node, tag, ctx):
-        data = node.get("data", None)
-        if data is not None:
-            return self.frame_type(node["data"], **node["frame_attributes"])
+        """Convert a YAML tree back to a frame object"""
+        from astropy.coordinates import Angle, Latitude, Longitude
 
-        return self.frame_type(**node["frame_attributes"])
+        kwargs = {}
+        for component, component_node in node.items():
+            if component in ['ra', 'lon', 'l']:  # longitude-like components
+                wrap_angle = Angle(component_node['wrap_angle']) if 'wrap_angle' in component_node else None
+                kwargs[component] = Longitude(
+                    component_node['value'],
+                    unit=component_node['unit'],
+                    wrap_angle=wrap_angle
+                )
+            elif component in ['dec', 'lat', 'b']:  # latitude-like components
+                kwargs[component] = Latitude(
+                    component_node['value'],
+                    unit=component_node['unit']
+                )
+            else:  # other components
+                kwargs[component] = Angle(
+                    component_node['value'],
+                    unit=component_node['unit']
+                )
+
+        frame_type = import_type(self._frame_type_name)
+        return frame_type(**kwargs)
 
 
 class LegacyICRSConverter(Converter):

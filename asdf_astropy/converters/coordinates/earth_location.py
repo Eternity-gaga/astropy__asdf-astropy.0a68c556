@@ -9,6 +9,6 @@ class EarthLocationConverter(Converter):
         return obj.info._represent_as_dict()
 
     def from_yaml_tree(self, node, tag, ctx):
+        """TODO: Implement this function"""
         from astropy.coordinates.earth import EarthLocation
-
         return EarthLocation.info._construct_from_dict(node)
