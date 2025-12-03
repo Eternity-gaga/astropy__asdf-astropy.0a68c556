@@ -229,7 +229,4 @@ class SimpleTransformConverter(TransformConverterBase):
     def from_yaml_tree_transform(self, node, tag, ctx):
         model_type = self.model_type
         model_kwargs = {}
-        for param in model_type.param_names:
-            if param in node:
-                model_kwargs[param] = node[param]
         return model_type(**model_kwargs)
