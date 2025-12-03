@@ -36,16 +36,16 @@ class RepresentationConverter(Converter):
     )
 
     def to_yaml_tree(self, obj, tag, ctx):
-        components = {}
-        for c in obj.components:
-            value = getattr(obj, "_" + c, None)
-            if value is not None:
-                components[c] = value
 
         return {
             "type": type(obj).__name__,
             "components": components,
         }
+        components = {}
+        for c in obj.components:
+            value = getattr(obj, "_" + c, None)
+            if value is not None:
+                components[c] = value
 
     def from_yaml_tree(self, node, tag, ctx):
         from astropy.coordinates import representation
