@@ -53,44 +53,38 @@ class PolynomialConverter(TransformConverterBase):
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
+        """Convert YAML node into polynomial model."""
         from astropy.modeling.polynomial import Polynomial1D, Polynomial2D
 
         coefficients = np.asarray(node["coefficients"])
-        n_dim = coefficients.ndim
-
-        if n_dim == 1:
+    
+        if coefficients.ndim == 1:
+            # Handle 1D polynomial
+            degree = len(coefficients) - 1
             domain = node.get("domain", None)
             window = node.get("window", None)
-
-            model = Polynomial1D(coefficients.size - 1, domain=domain, window=window)
+            model = Polynomial1D(degree, domain=domain, window=window)
             model.parameters = coefficients
-        elif n_dim == 2:  # noqa: PLR2004
-            x_domain, y_domain = tuple(node.get("domain", (None, None)))
-            x_window, y_window = tuple(node.get("window", (None, None)))
-            shape = coefficients.shape
-            degree = shape[0] - 1
-            if shape[0] != shape[1]:
-                msg = "Coefficients must be an (n+1, n+1) matrix"
-                raise TypeError(msg)
-
-            coeffs = {}
-            for i in range(shape[0]):
-                for j in range(shape[0]):
+        elif coefficients.ndim == 2:  # noqa: PLR2004
+            # Handle 2D polynomial
+            degree = coefficients.shape[0] - 1
+            domain = node.get("domain", (None, None))
+            window = node.get("window", (None, None))
+        
+            # Create model with all coefficients set to 0 initially
+            model = Polynomial2D(degree, 
+                                x_domain=domain[0], y_domain=domain[1],
+                                x_window=window[0], y_window=window[1])
+        
+            # Set each coefficient individually
+            for i in range(degree + 1):
+                for j in range(degree + 1):
                     if i + j < degree + 1:
-                        name = "c" + str(i) + "_" + str(j)
-                        coeffs[name] = coefficients[i, j]
-            model = Polynomial2D(
-                degree,
-                x_domain=x_domain,
-                y_domain=y_domain,
-                x_window=x_window,
-                y_window=y_window,
-                **coeffs,
-            )
+                        name = f"c{i}_{j}"
+                        setattr(model, name, coefficients[i, j])
         else:
-            msg = "astropy supports only 1D or 2D polynomial models"
-            raise NotImplementedError(msg)
-
+            raise ValueError("Polynomial coefficients must be 1D or 2D array")
+    
         return model
 
 
