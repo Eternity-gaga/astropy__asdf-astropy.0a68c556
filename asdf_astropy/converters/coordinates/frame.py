@@ -25,7 +25,7 @@ class FrameConverter(Converter):
         # Delay import until the frame class is needed to improve speed
         # of loading the extension.
         if self._frame_type is None:
-            self._frame_type = import_type(self._frame_type_name)
+            pass
         return self._frame_type
 
     def to_yaml_tree(self, obj, tag, ctx):
