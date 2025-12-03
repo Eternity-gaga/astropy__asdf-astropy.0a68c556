@@ -71,5 +71,5 @@ class AsdfFitsConverter(FitsConverter):
 
 
 class AstropyFitsConverter(FitsConverter):
-    tags = ("tag:astropy.org:astropy/fits/fits-*",)
-    types = ("astropy.io.fits.hdu.hdulist.HDUList",)
+    tags = 'tag:astropy.org:astropy/fits/fits-*',
+    types = 'astropy.io.fits.hdu.hdulist.HDUList',
