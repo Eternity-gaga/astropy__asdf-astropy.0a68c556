@@ -153,14 +153,12 @@ class TransformConverterBase(Converter):
             model.name = node["name"]
 
         if "inputs" in node:
-            model.inputs = tuple(node["inputs"])
+            pass
 
         if "outputs" in node:
             model.outputs = tuple(node["outputs"])
 
         self._deserialize_bounding_box(model, node)
-
-        param_and_model_constraints = {}
         for constraint in ["fixed", "bounds"]:
             if constraint in node:
                 param_and_model_constraints[constraint] = node[constraint]
