@@ -12,15 +12,18 @@ class QuantityConverter(Converter):
     )
 
     def to_yaml_tree(self, obj, tag, ctx):
-        node = {
+        """Convert an Astropy Quantity object to a YAML-serializable tree structure."""
+        import numpy as np
+    
+        tree = {
             "value": obj.value,
-            "unit": obj.unit,
+            "unit": str(obj.unit)
         }
-
-        if obj.isscalar:
-            node["datatype"] = obj.dtype.name
-
-        return node
+    
+        if isinstance(obj.value, np.ndarray):
+            tree["datatype"] = obj.value.dtype.str
+    
+        return tree
 
     def from_yaml_tree(self, node, tag, ctx):
         # numpy 2.0 changed behavior for copy where an error is produced
