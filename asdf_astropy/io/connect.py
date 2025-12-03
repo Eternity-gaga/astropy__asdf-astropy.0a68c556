@@ -41,10 +41,16 @@ def read_table(filename, data_key=None, find_table=None, **kwargs):
         raise ValueError(msg)
 
     with asdf.open(filename, **kwargs) as af:
-        if find_table:
-            return find_table(af.tree)
+        if find_table is not None:
+            table = find_table(af.tree)
+        else:
+            key = data_key if data_key is not None else "data"
+            table = af.tree[key]
 
-        return af[data_key or "data"]
+        if not isinstance(table, Table):
+            raise ValueError(f"Object found is not a Table, got {type(table)}")
+
+        return table
 
 
 def write_table(table, filename, data_key=None, make_tree=None, **kwargs):
