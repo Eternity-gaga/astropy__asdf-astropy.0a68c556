@@ -39,30 +39,43 @@ class FitsConverter(Converter):
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.io import fits
+        """TODO: Implement this function"""
+        from astropy.io.fits import PrimaryHDU, ImageHDU, HDUList, Card
+        from astropy.table import Table
+        from numpy import ndarray
 
-        hdus = []
-        first = True
-        for hdu_node in node:
-            header = fits.Header([fits.Card(*x) for x in hdu_node["header"]])
-
-            data = hdu_node.get("data")
-            if isinstance(data, NDArrayType):
-                # TODO: Why doesn't NDArrayType work?  This needs some research
-                # and documentation.
-                data = data._make_array()
-
-            if first:
-                hdu = fits.PrimaryHDU(data=data, header=header)
-                first = False
-            elif data.dtype.names is not None:
-                hdu = fits.BinTableHDU(data=data, header=header)
+        hdulist = HDUList()
+        for i, hdu_node in enumerate(node):
+            # Process header
+            header_cards = []
+            for card_node in hdu_node['header']:
+                if len(card_node) == 3:
+                    card = Card(card_node[0], card_node[1], card_node[2])
+                elif len(card_node) == 2:
+                    card = Card(card_node[0], card_node[1])
+                elif len(card_node) == 1:
+                    card = Card(card_node[0])
+                else:
+                    continue
+                header_cards.append(card)
+        
+            # Create HDU
+            if i == 0:
+                hdu = PrimaryHDU(header=header_cards)
             else:
-                hdu = fits.ImageHDU(data=data, header=header)
-
-            hdus.append(hdu)
-
-        return fits.HDUList(hdus)
+                hdu = ImageHDU(header=header_cards)
+        
+            # Process data if present
+            if 'data' in hdu_node:
+                data = hdu_node['data']
+                if isinstance(data, Table):
+                    hdu.data = data.as_array()
+                elif isinstance(data, ndarray) or isinstance(data, NDArrayType):
+                    hdu.data = data
+        
+            hdulist.append(hdu)
+    
+        return hdulist
 
 
 class AsdfFitsConverter(FitsConverter):
