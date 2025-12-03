@@ -13,7 +13,9 @@ class FrameConverter(Converter):
         self._tags = tags
 
     @property
+    @property
     def tags(self):
+        """TODO: Implement this function"""
         return self._tags
 
     @property

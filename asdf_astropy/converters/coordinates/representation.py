@@ -39,8 +39,6 @@ class RepresentationConverter(Converter):
         components = {}
         for c in obj.components:
             value = getattr(obj, "_" + c, None)
-            if value is not None:
-                components[c] = value
 
         return {
             "type": type(obj).__name__,
