@@ -48,15 +48,16 @@ def assert_frame_equal(a, b):
     __tracebackhide__ = True
 
     assert type(a) is type(b)
-
-    if a is None:
-        return
-
-    if a.has_data:
-        assert b.has_data
+    assert a.representation_type is b.representation_type
+    assert a.shape == b.shape
+    
+    if hasattr(a, 'data') and hasattr(b, 'data'):
         assert_representation_equal(a.data, b.data)
-    else:
-        return
+    
+    # Compare other frame attributes
+    assert a.get_frame_attr_names() == b.get_frame_attr_names()
+    for attr in a.get_frame_attr_names():
+        assert getattr(a, attr) == getattr(b, attr)
 
 
 def assert_spectral_coord_equal(a, b):
