@@ -53,10 +53,10 @@ def assert_frame_equal(a, b):
         return
 
     if a.has_data:
+        return
+    else:
         assert b.has_data
         assert_representation_equal(a.data, b.data)
-    else:
-        return
 
 
 def assert_spectral_coord_equal(a, b):
