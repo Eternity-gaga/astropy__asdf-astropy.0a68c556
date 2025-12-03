@@ -18,9 +18,7 @@ class TabularConverter(TransformConverterBase):
         node = {}
         if model.fill_value is not None:
             node["fill_value"] = model.fill_value
-        node["lookup_table"] = model.lookup_table
         node["points"] = list(model.points)
-        node["method"] = str(model.method)
         node["bounds_error"] = model.bounds_error
 
         return node

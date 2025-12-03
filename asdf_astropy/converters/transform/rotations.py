@@ -42,15 +42,21 @@ class Rotate3DConverter(TransformConverterBase):
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
+        """Convert YAML node back to appropriate rotation model"""
         from astropy.modeling import rotations
-
-        if node["direction"] == "native2celestial":
-            return rotations.RotateNative2Celestial(node["phi"], node["theta"], node["psi"])
-
-        if node["direction"] == "celestial2native":
-            return rotations.RotateCelestial2Native(node["phi"], node["theta"], node["psi"])
-
-        return rotations.EulerAngleRotation(node["phi"], node["theta"], node["psi"], axes_order=node["direction"])
+    
+        direction = node["direction"]
+        phi = node["phi"]
+        theta = node["theta"]
+        psi = node["psi"]
+    
+        if direction == "native2celestial":
+            return rotations.RotateNative2Celestial(phi, theta, psi)
+        elif direction == "celestial2native":
+            return rotations.RotateCelestial2Native(phi, theta, psi)
+        else:
+            # Assume this is an EulerAngleRotation with axes_order stored in direction
+            return rotations.EulerAngleRotation(phi, theta, psi, axes_order=direction)
 
 
 class RotationSequenceConverter(TransformConverterBase):
