@@ -4,21 +4,6 @@ from asdf_astropy.converters.utils import import_type
 
 
 class FrameConverter(Converter):
-    def __init__(self, tags, frame_type_name):
-        self._frame_type_name = frame_type_name
-        self._frame_type = None
-
-        if isinstance(tags, str):
-            tags = [tags]
-        self._tags = tags
-
-    @property
-    def tags(self):
-        return self._tags
-
-    @property
-    def types(self):
-        return [self._frame_type_name]
 
     @property
     def frame_type(self):
@@ -27,6 +12,17 @@ class FrameConverter(Converter):
         if self._frame_type is None:
             self._frame_type = import_type(self._frame_type_name)
         return self._frame_type
+
+    @property
+    def types(self):
+        return [self._frame_type_name]
+    def __init__(self, tags, frame_type_name):
+        self._frame_type_name = frame_type_name
+        self._frame_type = None
+
+        if isinstance(tags, str):
+            tags = [tags]
+        self._tags = tags
 
     def to_yaml_tree(self, obj, tag, ctx):
         node = {}
@@ -51,6 +47,10 @@ class FrameConverter(Converter):
             return self.frame_type(node["data"], **node["frame_attributes"])
 
         return self.frame_type(**node["frame_attributes"])
+
+    @property
+    def tags(self):
+        return self._tags
 
 
 class LegacyICRSConverter(Converter):
