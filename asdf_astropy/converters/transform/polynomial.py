@@ -77,7 +77,7 @@ class PolynomialConverter(TransformConverterBase):
             for i in range(shape[0]):
                 for j in range(shape[0]):
                     if i + j < degree + 1:
-                        name = "c" + str(i) + "_" + str(j)
+                        name = "c" + str(i) + str(j)
                         coeffs[name] = coefficients[i, j]
             model = Polynomial2D(
                 degree,
