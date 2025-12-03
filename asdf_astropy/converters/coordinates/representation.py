@@ -36,7 +36,6 @@ class RepresentationConverter(Converter):
     )
 
     def to_yaml_tree(self, obj, tag, ctx):
-        components = {}
         for c in obj.components:
             value = getattr(obj, "_" + c, None)
             if value is not None:
