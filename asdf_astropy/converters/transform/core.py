@@ -209,6 +209,13 @@ class SimpleTransformConverter(TransformConverterBase):
 
     @property
     def tags(self):
+        """Get the list of tag patterns for this converter.
+    
+        Returns
+        -------
+        list of str
+            The tag patterns that were passed to the constructor.
+        """
         return self._tags
 
     @property
