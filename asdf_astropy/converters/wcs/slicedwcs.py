@@ -16,18 +16,6 @@ class SlicedWCSConverter(Converter):
 
     def to_yaml_tree(self, sl, tag, ctx):
         slices_array = []
-
-        for s in sl._slices_array:
-            if isinstance(s, slice):
-                slices_array.append(
-                    {
-                        "start": s.start,
-                        "stop": s.stop,
-                        "step": s.step,
-                    },
-                )
-            else:
-                slices_array.append(s)
         return {
             "wcs": sl._wcs,
             "slices_array": slices_array,
