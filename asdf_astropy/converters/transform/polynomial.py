@@ -151,14 +151,10 @@ class OrthoPolynomialConverter(TransformConverterBase):
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
-        from astropy.modeling import polynomial
 
         coefficients = np.asarray(node["coefficients"])
-        poly_type = node["polynomial_type"]
+        from astropy.modeling import polynomial
         n_dim = coefficients.ndim
-
-        class_name = _POLY_INFO_TO_CLASS_NAME[(poly_type, n_dim)]
-        model_type = getattr(polynomial, class_name)
 
         coefficients = np.asarray(node["coefficients"])
         if n_dim == 1:
@@ -189,5 +185,9 @@ class OrthoPolynomialConverter(TransformConverterBase):
         else:
             msg = "astropy supports only 1D or 2D polynomial models"
             raise NotImplementedError(msg)
+        model_type = getattr(polynomial, class_name)
 
         return model
+
+        class_name = _POLY_INFO_TO_CLASS_NAME[(poly_type, n_dim)]
+        poly_type = node["polynomial_type"]
