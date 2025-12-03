@@ -49,18 +49,22 @@ class ProjectionConverter(TransformConverterBase):
         return self._sky2pix_type
 
     def to_yaml_tree_transform(self, model, tag, ctx):
+        """Convert a projection model to a YAML-serializable tree structure."""
+        tree = {}
+    
         if isinstance(model, self.pix2sky_type):
-            direction = "pix2sky"
+            tree["direction"] = "pix2sky"
         elif isinstance(model, self.sky2pix_type):
-            direction = "sky2pix"
+            tree["direction"] = "sky2pix"
         else:
-            msg = f"Unrecognized projection model type: {type(model)}"
-            raise TypeError(msg)
-
-        node = {p: parameter_to_value(getattr(model, p)) for p in model.param_names}
-        node["direction"] = direction
-
-        return node
+            msg = f"Model is not a recognized projection type: {type(model)}"
+            raise ValueError(msg)
+    
+        # Add all parameters to the tree
+        for param in model.param_names:
+            tree[param] = parameter_to_value(getattr(model, param))
+    
+        return tree
 
     def from_yaml_tree_transform(self, node, tag, ctx):
         if node["direction"] == "pix2sky":
