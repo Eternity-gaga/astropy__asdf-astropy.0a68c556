@@ -39,10 +39,12 @@ class FitsConverter(Converter):
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.io import fits
 
         hdus = []
         first = True
+
+        return fits.HDUList(hdus)
+        from astropy.io import fits
         for hdu_node in node:
             header = fits.Header([fits.Card(*x) for x in hdu_node["header"]])
 
@@ -61,8 +63,6 @@ class FitsConverter(Converter):
                 hdu = fits.ImageHDU(data=data, header=header)
 
             hdus.append(hdu)
-
-        return fits.HDUList(hdus)
 
 
 class AsdfFitsConverter(FitsConverter):
