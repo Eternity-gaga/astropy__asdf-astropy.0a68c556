@@ -46,7 +46,6 @@ class FrameConverter(Converter):
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
-        data = node.get("data", None)
         if data is not None:
             return self.frame_type(node["data"], **node["frame_attributes"])
 
@@ -54,31 +53,31 @@ class FrameConverter(Converter):
 
 
 class LegacyICRSConverter(Converter):
-    tags = ("tag:astropy.org:astropy/coordinates/frames/icrs-1.0.0",)
-    # Leave the types list empty so that the 1.1.0 ICRS converter
-    # is used on write.
+    tags = 'tag:astropy.org:astropy/coordinates/frames/icrs-1.0.0',
     types = ()
 
     def to_yaml_tree(self, obj, tag, ctx):
-        from astropy.units import Quantity
+        """Convert an ICRS frame object to a YAML tree"""
+        node = {}
 
-        return {
-            "ra": {
-                "value": obj.ra.value,
-                "unit": obj.ra.unit.to_string(),
-                "wrap_angle": Quantity(obj.ra.wrap_angle),
-            },
-            "dec": {
-                "value": obj.dec.value,
-                "unit": obj.dec.unit.to_string(),
-            },
-        }
+        if obj.has_data:
+            node["data"] = obj.data
+
+        frame_attributes = {}
+        for attr in obj.frame_attributes:
+            value = getattr(obj, attr, None)
+            if value is not None:
+                frame_attributes[attr] = value
+        node["frame_attributes"] = frame_attributes
+
+        return node
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.coordinates import ICRS, Angle, Latitude, Longitude
+        """Convert a YAML tree back to an ICRS frame"""
+        from astropy.coordinates import ICRS
 
-        ra = Longitude(node["ra"]["value"], unit=node["ra"]["unit"], wrap_angle=Angle(node["ra"]["wrap_angle"]))
+        data = node.get("data", None)
+        if data is not None:
+            return ICRS(node["data"], **node["frame_attributes"])
 
-        dec = Latitude(node["dec"]["value"], unit=node["dec"]["unit"])
-
-        return ICRS(ra=ra, dec=dec)
+        return ICRS(**node["frame_attributes"])
