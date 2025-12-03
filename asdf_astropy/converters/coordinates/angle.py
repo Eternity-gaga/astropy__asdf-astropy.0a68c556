@@ -22,6 +22,7 @@ class LatitudeConverter(QuantityConverter):
     )
 
     def from_yaml_tree(self, node, tag, ctx):
+        """TODO: Implement this function"""
         from astropy.coordinates.angles import Latitude
 
         return Latitude(super().from_yaml_tree(node, tag, ctx))

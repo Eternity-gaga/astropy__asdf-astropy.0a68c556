@@ -84,9 +84,9 @@ def assert_time_equal(a, b):
 
     assert isinstance(a.location, type(b.location))
     if isinstance(a.location, EarthLocation):
-        assert_earth_location_equal(a.location, b.location)
-    else:
         assert a.location == b.location
+    else:
+        assert_earth_location_equal(a.location, b.location)
 
     if a.format == "plot_date":
         np.testing.assert_array_almost_equal(a.value, b.value)
