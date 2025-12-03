@@ -1,7 +1,7 @@
 from .core import TransformConverterBase, import_type, parameter_to_value
 
 
-class ProjectionConverter(TransformConverterBase):
+class ProjectionConverter():
     """
     ASDF support for serializing most projection models.
     An instance of this class must be created for each
