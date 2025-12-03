@@ -88,17 +88,17 @@ class TimeConverter(Converter):
             # In 1.0.0, there is a single "unit" property that is shared among
             # x, y, and z, and in 1.1.0 each is a quantity with its own unit.
             if tag.endswith("1.0.0"):
+                location = EarthLocation.from_geocentric(
+                    location["x"],
+                    location["y"],
+                    location["z"],
+                )
+            else:
                 unit = location.get("unit", units.m)
                 location = EarthLocation.from_geocentric(
                     units.Quantity(location["x"], unit=unit),
                     units.Quantity(location["y"], unit=unit),
                     units.Quantity(location["z"], unit=unit),
-                )
-            else:
-                location = EarthLocation.from_geocentric(
-                    location["x"],
-                    location["y"],
-                    location["z"],
                 )
 
         time = Time(
