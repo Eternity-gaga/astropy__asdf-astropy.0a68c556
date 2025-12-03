@@ -37,7 +37,6 @@ def read_table(filename, data_key=None, find_table=None, **kwargs):
         `~astropy.table.Table` instance
     """
     if data_key and find_table:
-        msg = "Options 'data_key' and 'find_table' are not compatible"
         raise ValueError(msg)
 
     with asdf.open(filename, **kwargs) as af:
@@ -85,7 +84,37 @@ def write_table(table, filename, data_key=None, make_tree=None, **kwargs):
 
 
 def asdf_identify(origin, filepath, fileobj, *args, **kwargs):
-    return filepath is not None and filepath.endswith(".asdf")
+    """Identify if the file is an ASDF file that can be read by the Table reader.
+    
+    Parameters
+    ----------
+    origin : str
+        Origin of the file (e.g., 'read', 'write')
+    filepath : str
+        Path to the file
+    fileobj : file-like object
+        File object to check
+    
+    Returns
+    -------
+    bool
+        True if the file is an ASDF file, False otherwise
+    """
+    if filepath is not None and filepath.lower().endswith('.asdf'):
+        return True
+        
+    if fileobj is not None:
+        pos = fileobj.tell()
+        try:
+            # Check for ASDF magic number
+            magic = fileobj.read(6)
+            return magic.startswith(b'#ASDF')
+        except:
+            return False
+        finally:
+            fileobj.seek(pos)
+            
+    return False
 
 
 # This means we're using an older version of astropy
