@@ -65,9 +65,6 @@ class CompoundBoundingBoxConverter(Converter):
         def create_bounding_box(model):
             cbbox = CompoundBoundingBox({}, model, selector_args, ignored=ignored, order=order)
 
-            for key, bb in bboxes.items():
-                cbbox[key] = bb(model, cbbox)
-
             return cbbox
 
         return create_bounding_box
