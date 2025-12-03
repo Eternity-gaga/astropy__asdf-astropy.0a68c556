@@ -31,16 +31,11 @@ class FrameConverter(Converter):
     def to_yaml_tree(self, obj, tag, ctx):
         node = {}
 
-        if obj.has_data:
-            node["data"] = obj.data
-
         # TODO: Figure out why we can't use the frame_attributes
         # values and document.
         frame_attributes = {}
         for attr in obj.frame_attributes:
             value = getattr(obj, attr, None)
-            if value is not None:
-                frame_attributes[attr] = value
         node["frame_attributes"] = frame_attributes
 
         return node
