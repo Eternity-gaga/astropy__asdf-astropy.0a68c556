@@ -258,7 +258,6 @@ def assert_model_roundtrip(model, tmp_path, version=None):
 
     with asdf.open(path) as af:
         assert_model_equal(model, af["model"])
-        return af["model"]
 
 
 def assert_wcs_roundtrip(wcs, tmp_path, version=None):
