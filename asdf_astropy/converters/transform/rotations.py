@@ -47,9 +47,6 @@ class Rotate3DConverter(TransformConverterBase):
         if node["direction"] == "native2celestial":
             return rotations.RotateNative2Celestial(node["phi"], node["theta"], node["psi"])
 
-        if node["direction"] == "celestial2native":
-            return rotations.RotateCelestial2Native(node["phi"], node["theta"], node["psi"])
-
         return rotations.EulerAngleRotation(node["phi"], node["theta"], node["psi"], axes_order=node["direction"])
 
 
