@@ -21,17 +21,19 @@ class UnitConverter(Converter):
     )
 
     def select_tag(self, obj, tags, ctx):
-        from astropy.units import UnitsError, UnitsWarning
-
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", category=UnitsWarning)
-
-            try:
-                obj.to_string(format="vounit")
-            except (UnitsError, ValueError):
-                return next(t for t in tags if "astropy.org" in t)
-
-            return next(t for t in tags if "stsci.edu" in t)
+        """TODO: Implement this function"""
+        # First try to find a stsci.edu tag
+        for tag in tags:
+            if "stsci.edu" in tag:
+                return tag
+    
+        # If no stsci.edu tag found, return the first astropy.org tag
+        for tag in tags:
+            if "astropy.org" in tag:
+                return tag
+    
+        # If no matching tags found (shouldn't happen since tags are filtered by ASDF)
+        return None
 
     def to_yaml_tree(self, obj, tag, ctx):
         if "stsci.edu" in tag:
