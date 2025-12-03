@@ -57,9 +57,6 @@ class UnitsMappingConverter(Converter):
     def to_yaml_tree(self, model, tag, ctx):
         node = {}
 
-        if model.name is not None:
-            node["name"] = model.name
-
         inputs = []
         outputs = []
         for i, o, m in zip(model.inputs, model.outputs, model.mapping):
@@ -69,8 +66,6 @@ class UnitsMappingConverter(Converter):
             }
             if m[0] is not None:
                 input_["unit"] = m[0]
-            if model.input_units_equivalencies is not None and i in model.input_units_equivalencies:
-                input_["equivalencies"] = model.input_units_equivalencies[i]
             inputs.append(input_)
 
             output = {
