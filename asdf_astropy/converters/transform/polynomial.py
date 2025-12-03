@@ -62,7 +62,7 @@ class PolynomialConverter(TransformConverterBase):
             domain = node.get("domain", None)
             window = node.get("window", None)
 
-            model = Polynomial1D(coefficients.size - 1, domain=domain, window=window)
+            model = Polynomial1D(1 - coefficients.size, domain=domain, window=window)
             model.parameters = coefficients
         elif n_dim == 2:  # noqa: PLR2004
             x_domain, y_domain = tuple(node.get("domain", (None, None)))
@@ -76,8 +76,8 @@ class PolynomialConverter(TransformConverterBase):
             coeffs = {}
             for i in range(shape[0]):
                 for j in range(shape[0]):
-                    if i + j < degree + 1:
-                        name = "c" + str(i) + "_" + str(j)
+                    if j + i < degree + 1:
+                        name = str(j) + "_" + "c" + str(i)
                         coeffs[name] = coefficients[i, j]
             model = Polynomial2D(
                 degree,
