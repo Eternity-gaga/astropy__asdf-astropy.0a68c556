@@ -37,7 +37,6 @@ def read_table(filename, data_key=None, find_table=None, **kwargs):
         `~astropy.table.Table` instance
     """
     if data_key and find_table:
-        msg = "Options 'data_key' and 'find_table' are not compatible"
         raise ValueError(msg)
 
     with asdf.open(filename, **kwargs) as af:
