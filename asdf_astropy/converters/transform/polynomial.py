@@ -64,32 +64,6 @@ class PolynomialConverter(TransformConverterBase):
 
             model = Polynomial1D(coefficients.size - 1, domain=domain, window=window)
             model.parameters = coefficients
-        elif n_dim == 2:  # noqa: PLR2004
-            x_domain, y_domain = tuple(node.get("domain", (None, None)))
-            x_window, y_window = tuple(node.get("window", (None, None)))
-            shape = coefficients.shape
-            degree = shape[0] - 1
-            if shape[0] != shape[1]:
-                msg = "Coefficients must be an (n+1, n+1) matrix"
-                raise TypeError(msg)
-
-            coeffs = {}
-            for i in range(shape[0]):
-                for j in range(shape[0]):
-                    if i + j < degree + 1:
-                        name = "c" + str(i) + "_" + str(j)
-                        coeffs[name] = coefficients[i, j]
-            model = Polynomial2D(
-                degree,
-                x_domain=x_domain,
-                y_domain=y_domain,
-                x_window=x_window,
-                y_window=y_window,
-                **coeffs,
-            )
-        else:
-            msg = "astropy supports only 1D or 2D polynomial models"
-            raise NotImplementedError(msg)
 
         return model
 
