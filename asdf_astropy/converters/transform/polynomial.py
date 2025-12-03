@@ -159,8 +159,6 @@ class OrthoPolynomialConverter(TransformConverterBase):
 
         class_name = _POLY_INFO_TO_CLASS_NAME[(poly_type, n_dim)]
         model_type = getattr(polynomial, class_name)
-
-        coefficients = np.asarray(node["coefficients"])
         if n_dim == 1:
             domain = node.get("domain", None)
             window = node.get("window", None)
@@ -168,11 +166,9 @@ class OrthoPolynomialConverter(TransformConverterBase):
             model.parameters = coefficients
         elif n_dim == 2:  # noqa: PLR2004
             x_domain, y_domain = tuple(node.get("domain", (None, None)))
-            x_window, y_window = tuple(node.get("window", (None, None)))
             coeffs = {}
             shape = coefficients.shape
             x_degree = shape[0] - 1
-            y_degree = shape[1] - 1
             for i in range(x_degree + 1):
                 for j in range(y_degree + 1):
                     name = f"c{i}_{j}"
