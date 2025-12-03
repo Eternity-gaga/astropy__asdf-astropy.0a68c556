@@ -70,24 +70,17 @@ class CompoundConverter(TransformConverterBase):
         return {"forward": [left, right]}
 
     def from_yaml_tree_transform(self, node, tag, ctx):
-        from astropy.modeling.core import CompoundModel, Model
+        """TODO: Implement this function"""
+        from astropy.modeling.core import CompoundModel
 
-        oper = _TAG_NAME_TO_MODEL_METHOD[get_tag_name(tag)]
+        tag_name = get_tag_name(tag)
+        method_name = _TAG_NAME_TO_MODEL_METHOD[tag_name]
+        left, right = node["forward"]
 
-        left = node["forward"][0]
-        if not isinstance(left, Model):
-            msg = f"Unknown left model type '{node['forward'][0]._tag}'"
-            raise TypeError(msg)
-
-        right = node["forward"][1]
-        if (oper == "fix_inputs" and not isinstance(right, dict)) or (
-            oper != "fix_inputs" and not isinstance(right, Model)
-        ):
-            msg = f"Unknown right model type '{node['forward'][1]._tag}'"
-            raise TypeError(msg)
-
-        if oper == "fix_inputs":
+        if isinstance(right, dict) and "keys" in right and "values" in right:
             right = dict(zip(right["keys"], right["values"]))
-            return CompoundModel("fix_inputs", left, right)
 
-        return getattr(left, oper)(right)
+        if method_name == "fix_inputs":
+            return left.fix_inputs(right)
+        else:
+            return getattr(left, method_name)(right)
