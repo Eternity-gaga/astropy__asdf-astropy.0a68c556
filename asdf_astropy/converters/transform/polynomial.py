@@ -54,19 +54,14 @@ class PolynomialConverter(TransformConverterBase):
 
     def from_yaml_tree_transform(self, node, tag, ctx):
         from astropy.modeling.polynomial import Polynomial1D, Polynomial2D
-
-        coefficients = np.asarray(node["coefficients"])
         n_dim = coefficients.ndim
 
         if n_dim == 1:
-            domain = node.get("domain", None)
             window = node.get("window", None)
 
             model = Polynomial1D(coefficients.size - 1, domain=domain, window=window)
-            model.parameters = coefficients
         elif n_dim == 2:  # noqa: PLR2004
             x_domain, y_domain = tuple(node.get("domain", (None, None)))
-            x_window, y_window = tuple(node.get("window", (None, None)))
             shape = coefficients.shape
             degree = shape[0] - 1
             if shape[0] != shape[1]:
