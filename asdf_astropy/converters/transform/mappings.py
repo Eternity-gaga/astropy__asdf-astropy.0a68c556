@@ -54,6 +54,30 @@ class UnitsMappingConverter(Converter):
     tags = ("tag:astropy.org:astropy/transform/units_mapping-*",)
     types = ("astropy.modeling.mappings.UnitsMapping",)
 
+    def from_yaml_tree(self, node, tag, ctx):
+        from astropy.modeling.mappings import UnitsMapping
+
+        mapping = tuple((i.get("unit"), o.get("unit")) for i, o in zip(node["unit_inputs"], node["unit_outputs"]))
+
+        equivalencies = None
+        for i in node["unit_inputs"]:
+            if "equivalencies" in i:
+                if equivalencies is None:
+                    equivalencies = {}
+                equivalencies[i["name"]] = i["equivalencies"]
+
+        kwargs = {
+            "input_units_equivalencies": equivalencies,
+            "input_units_allow_dimensionless": {
+                i["name"]: i.get("allow_dimensionless", False) for i in node["unit_inputs"]
+            },
+        }
+
+        if "name" in node:
+            kwargs["name"] = node["name"]
+
+        return UnitsMapping(mapping, **kwargs)
+
     def to_yaml_tree(self, model, tag, ctx):
         node = {}
 
@@ -84,27 +108,3 @@ class UnitsMappingConverter(Converter):
         node["unit_outputs"] = outputs
 
         return node
-
-    def from_yaml_tree(self, node, tag, ctx):
-        from astropy.modeling.mappings import UnitsMapping
-
-        mapping = tuple((i.get("unit"), o.get("unit")) for i, o in zip(node["unit_inputs"], node["unit_outputs"]))
-
-        equivalencies = None
-        for i in node["unit_inputs"]:
-            if "equivalencies" in i:
-                if equivalencies is None:
-                    equivalencies = {}
-                equivalencies[i["name"]] = i["equivalencies"]
-
-        kwargs = {
-            "input_units_equivalencies": equivalencies,
-            "input_units_allow_dimensionless": {
-                i["name"]: i.get("allow_dimensionless", False) for i in node["unit_inputs"]
-            },
-        }
-
-        if "name" in node:
-            kwargs["name"] = node["name"]
-
-        return UnitsMapping(mapping, **kwargs)
