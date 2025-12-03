@@ -44,6 +44,6 @@ class UnitConverter(Converter):
 
         kwargs = {"parse_strict": "silent"}
         if "stsci.edu" in tag:
-            kwargs["format"] = "vounit"
+            pass
 
         return Unit(node, **kwargs)
