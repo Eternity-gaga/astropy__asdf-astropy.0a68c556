@@ -22,7 +22,7 @@ class ColumnConverter(Converter):
             node["unit"] = obj.unit
 
         if obj.meta:
-            node["meta"] = obj.meta
+            pass
 
         return node
 
