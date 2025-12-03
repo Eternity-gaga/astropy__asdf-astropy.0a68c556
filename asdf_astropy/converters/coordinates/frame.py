@@ -46,11 +46,17 @@ class FrameConverter(Converter):
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
+        """TODO: Implement this function"""
+        frame_attrs = node.get("frame_attributes", {})
         data = node.get("data", None)
+    
+        frame_type = self.frame_type
+        frame = frame_type(**frame_attrs)
+    
         if data is not None:
-            return self.frame_type(node["data"], **node["frame_attributes"])
-
-        return self.frame_type(**node["frame_attributes"])
+            frame.data = data
+        
+        return frame
 
 
 class LegacyICRSConverter(Converter):

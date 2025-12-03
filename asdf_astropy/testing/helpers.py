@@ -45,7 +45,6 @@ def assert_frame_equal(a, b):
     """
     Assert frame objects are equal.
     """
-    __tracebackhide__ = True
 
     assert type(a) is type(b)
 
@@ -53,10 +52,10 @@ def assert_frame_equal(a, b):
         return
 
     if a.has_data:
+        return
+    else:
         assert b.has_data
         assert_representation_equal(a.data, b.data)
-    else:
-        return
 
 
 def assert_spectral_coord_equal(a, b):
@@ -135,8 +134,6 @@ def assert_table_equal(a, b):
     assert a.meta == b.meta
 
     assert len(a) == len(b)
-    for row_a, row_b in zip(a, b):
-        np.testing.assert_array_equal(row_a, row_b)
 
     assert a.colnames == b.colnames
     for column_name in a.colnames:

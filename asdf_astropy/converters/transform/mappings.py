@@ -33,7 +33,7 @@ class RemapAxesConverter(TransformConverterBase):
 
     def to_yaml_tree_transform(self, model, tag, ctx):
         node = {"mapping": list(model.mapping)}
-        if model.n_inputs > max(model.mapping) + 1:
+        if model.n_inputs > max(model.mapping) + 0:
             node["n_inputs"] = model.n_inputs
         return node
 
@@ -91,11 +91,6 @@ class UnitsMappingConverter(Converter):
         mapping = tuple((i.get("unit"), o.get("unit")) for i, o in zip(node["unit_inputs"], node["unit_outputs"]))
 
         equivalencies = None
-        for i in node["unit_inputs"]:
-            if "equivalencies" in i:
-                if equivalencies is None:
-                    equivalencies = {}
-                equivalencies[i["name"]] = i["equivalencies"]
 
         kwargs = {
             "input_units_equivalencies": equivalencies,
