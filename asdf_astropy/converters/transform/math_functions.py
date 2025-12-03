@@ -62,8 +62,14 @@ class MathFunctionsConverter(TransformConverterBase):
         return {"func_name": model.func.__name__}
 
     def from_yaml_tree_transform(self, node, tag, ctx):
-        from astropy.modeling import math_functions
-
-        klass_name = math_functions._make_class_name(node["func_name"])
-        klass = getattr(math_functions, klass_name)
-        return klass()
+        """TODO: Implement this function"""
+        from astropy.modeling.math_functions import __dict__ as math_funcs_dict
+    
+        func_name = node['func_name']
+        # Find the corresponding model class in the module
+        for model_name in _MODEL_NAMES:
+            if func_name.lower() == model_name.lower().replace('ufunc', ''):
+                model_class = math_funcs_dict[model_name]
+                return model_class()
+    
+        raise ValueError(f"Unknown math function: {func_name}")
