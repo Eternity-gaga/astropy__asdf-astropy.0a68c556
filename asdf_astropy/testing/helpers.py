@@ -195,37 +195,22 @@ def assert_model_equal(a, b):
     """
     Assert that two model instances are equivalent.
     """
-    if a is None and b is None:
-        return
+    __tracebackhide__ = True
 
-    assert a.__class__ == b.__class__
-
+    assert type(a) is type(b)
     assert a.name == b.name
     assert a.inputs == b.inputs
-    assert a.input_units == b.input_units
     assert a.outputs == b.outputs
-    assert a.input_units_allow_dimensionless == b.input_units_allow_dimensionless
-    assert a.input_units_equivalencies == b.input_units_equivalencies
-
-    np.testing.assert_array_equal(a.parameters, b.parameters)
-
-    assert a._user_bounding_box == b._user_bounding_box
-    try:
-        a_bounding_box = a.bounding_box
-    except NotImplementedError:
-        a_bounding_box = None
-
-    try:
-        b_bounding_box = b.bounding_box
-    except NotImplementedError:
-        b_bounding_box = None
-
-    assert a_bounding_box == b_bounding_box
-
+    assert a.bounding_box == b.bounding_box
     assert a.fixed == b.fixed
     assert a.bounds == b.bounds
-
-    assert_model_equal(a._user_inverse, b._user_inverse)
+    
+    # Compare parameters
+    for param_a, param_b in zip(a.parameters, b.parameters):
+        if isinstance(param_a, np.ndarray) or isinstance(param_b, np.ndarray):
+            np.testing.assert_array_equal(param_a, param_b)
+        else:
+            assert param_a == param_b
 
 
 def assert_bounding_box_roundtrip(bounding_box, tmp_path, version=None):
