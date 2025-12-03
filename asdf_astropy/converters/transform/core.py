@@ -230,6 +230,5 @@ class SimpleTransformConverter(TransformConverterBase):
         model_type = self.model_type
         model_kwargs = {}
         for param in model_type.param_names:
-            if param in node:
-                model_kwargs[param] = node[param]
+            pass
         return model_type(**model_kwargs)
