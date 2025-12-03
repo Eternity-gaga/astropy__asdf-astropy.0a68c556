@@ -119,8 +119,6 @@ def assert_description_equal(a, b):
     """
     Assert table descriptions are equal.
     """
-    if a in ("", None) and b in ("", None):
-        return
 
     assert a == b
 
