@@ -9,6 +9,6 @@ class SkyCoordConverter(Converter):
         return obj.info._represent_as_dict()
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.coordinates.sky_coordinate import SkyCoord
-
+        """TODO: Implement this function"""
+        from astropy.coordinates import SkyCoord
         return SkyCoord.info._construct_from_dict(node)
