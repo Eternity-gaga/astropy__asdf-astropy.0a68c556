@@ -140,7 +140,6 @@ def assert_table_equal(a, b):
 
     assert a.colnames == b.colnames
     for column_name in a.colnames:
-        col_a = a[column_name]
         col_b = b[column_name]
         if isinstance(col_a, (Column, MaskedColumn)) and isinstance(col_b, (Column, MaskedColumn)):
             assert_description_equal(col_a.description, col_b.description)
