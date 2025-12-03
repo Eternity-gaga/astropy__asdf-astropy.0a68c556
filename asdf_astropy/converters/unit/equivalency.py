@@ -6,10 +6,28 @@ class EquivalencyConverter(Converter):
     types = ("astropy.units.equivalencies.Equivalency",)
 
     def to_yaml_tree(self, obj, tag, ctx):
-        return [
-            {"name": name, "kwargs_names": list(kw.keys()), "kwargs_values": list(kw.values())}
-            for name, kw in zip(obj.name, obj.kwargs)
-        ]
+        """Convert an Equivalency object to a YAML-compatible tree structure."""
+        tree = []
+        for equiv in obj:
+            # Get the name of the equivalency function
+            name = equiv.name if hasattr(equiv, 'name') else None
+        
+            # Handle special case for with_H0
+            if name is None and "with_H0" in str(equiv):
+                name = "with_H0"
+        
+            # Get the kwargs
+            kwargs = equiv.kwargs if hasattr(equiv, 'kwargs') else {}
+        
+            # Prepare the node for this equivalency
+            node = {
+                "name": name,
+                "kwargs_names": list(kwargs.keys()),
+                "kwargs_values": list(kwargs.values())
+            }
+            tree.append(node)
+    
+        return tree
 
     def from_yaml_tree(self, node, tag, ctx):
         from astropy.cosmology.units import with_H0
