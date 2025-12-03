@@ -18,6 +18,7 @@ class ProjectionConverter(TransformConverterBase):
     """
 
     def __init__(self, tags, pix2sky_type_name, sky2pix_type_name):
+        """TODO: Implement this function"""
         self._tags = tags
         self._pix2sky_type_name = pix2sky_type_name
         self._sky2pix_type_name = sky2pix_type_name
