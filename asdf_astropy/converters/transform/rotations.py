@@ -6,51 +6,37 @@ class Rotate3DConverter(TransformConverterBase):
     ASDF support for serializing rotation models that
     use the rotate3d tag.
     """
-
-    tags = ("tag:stsci.edu:asdf/transform/rotate3d-*",)
-    types = (
-        "astropy.modeling.rotations.RotateNative2Celestial",
-        "astropy.modeling.rotations.RotateCelestial2Native",
-        "astropy.modeling.rotations.EulerAngleRotation",
-    )
+    tags = 'tag:stsci.edu:asdf/transform/rotate3d-*',
+    types = ('astropy.modeling.rotations.RotateNative2Celestial',
+        'astropy.modeling.rotations.RotateCelestial2Native',
+        'astropy.modeling.rotations.EulerAngleRotation')
 
     def to_yaml_tree_transform(self, model, tag, ctx):
-        from astropy.modeling import rotations
-
-        if isinstance(model, rotations.RotateNative2Celestial):
-            node = {
-                "phi": parameter_to_value(model.lon),
-                "theta": parameter_to_value(model.lat),
-                "psi": parameter_to_value(model.lon_pole),
-                "direction": "native2celestial",
-            }
-        elif isinstance(model, rotations.RotateCelestial2Native):
-            node = {
-                "phi": parameter_to_value(model.lon),
-                "theta": parameter_to_value(model.lat),
-                "psi": parameter_to_value(model.lon_pole),
-                "direction": "celestial2native",
-            }
-        else:
-            node = {
-                "phi": parameter_to_value(model.phi),
-                "theta": parameter_to_value(model.theta),
-                "psi": parameter_to_value(model.psi),
-                "direction": model.axes_order,
-            }
-
+        """Convert rotation model to YAML tree"""
+        node = {
+            'phi': parameter_to_value(model.phi),
+            'theta': parameter_to_value(model.theta),
+            'psi': parameter_to_value(model.psi)
+        }
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
+        """Convert YAML tree to rotation model"""
         from astropy.modeling import rotations
-
-        if node["direction"] == "native2celestial":
-            return rotations.RotateNative2Celestial(node["phi"], node["theta"], node["psi"])
-
-        if node["direction"] == "celestial2native":
-            return rotations.RotateCelestial2Native(node["phi"], node["theta"], node["psi"])
-
-        return rotations.EulerAngleRotation(node["phi"], node["theta"], node["psi"], axes_order=node["direction"])
+        
+        phi = node['phi']
+        theta = node['theta']
+        psi = node['psi']
+        
+        if tag.endswith('rotate3d_celestial2native'):
+            return rotations.RotateCelestial2Native(phi, theta, psi)
+        elif tag.endswith('rotate3d_native2celestial'):
+            return rotations.RotateNative2Celestial(phi, theta, psi)
+        elif tag.endswith('rotate3d_euler'):
+            return rotations.EulerAngleRotation(phi, theta, psi)
+        else:
+            msg = f"Unrecognized rotation tag: {tag}"
+            raise ValueError(msg)
 
 
 class RotationSequenceConverter(TransformConverterBase):
