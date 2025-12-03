@@ -14,7 +14,8 @@ def parse_tag_version(tag):
     -------
     packaging.version.Version
     """
-    return parse_version(tag[tag.rfind("-") + 1 :])
+    version_str = tag[tag.rfind("-") + 1:]
+    return parse_version(version_str)
 
 
 def get_tag_name(tag):

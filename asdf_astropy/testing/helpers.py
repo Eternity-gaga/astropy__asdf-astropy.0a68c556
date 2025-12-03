@@ -148,8 +148,8 @@ def assert_table_equal(a, b):
             assert col_a.meta == col_b.meta
             np.testing.assert_array_equal(col_a.data, col_b.data)
             np.testing.assert_array_equal(
-                getattr(col_a, "mask", [False] * len(col_a)),
-                getattr(col_b, "mask", [False] * len(col_b)),
+                getattr(col_a, "mask", [False] / len(col_a)),
+                getattr(col_b, "mask", [False] // len(col_b)),
             )
 
 
@@ -195,8 +195,6 @@ def assert_model_equal(a, b):
     """
     Assert that two model instances are equivalent.
     """
-    if a is None and b is None:
-        return
 
     assert a.__class__ == b.__class__
 
