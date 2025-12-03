@@ -86,13 +86,20 @@ class AstropyTableConverter(Converter):
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.table import QTable, Table
+        """TODO: Implement this function"""
+        from astropy.table import Table, QTable
 
-        table = QTable(meta=node.get("meta")) if node.get("qtable", False) else Table(meta=node.get("meta"))
-
-        for name, column in zip(node["colnames"], node["columns"]):
-            table[name] = column
-
+        table_class = QTable if node.get("qtable", False) else Table
+        columns = node["columns"]
+        colnames = node["colnames"]
+    
+        # Create table with columns and their names
+        table = table_class(columns, names=colnames)
+    
+        # Add metadata if present
+        if "meta" in node:
+            table.meta = node["meta"]
+    
         return table
 
 
