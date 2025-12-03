@@ -213,23 +213,24 @@ class SimpleTransformConverter(TransformConverterBase):
 
     @property
     def types(self):
-        return [self._model_type_name]
+        return [self.model_type]
 
     @property
     def model_type(self):
-        # Delay import until the model class is needed to improve speed
-        # of loading the extension.
         if self._model_type is None:
             self._model_type = import_type(self._model_type_name)
         return self._model_type
 
     def to_yaml_tree_transform(self, model, tag, ctx):
-        return {p: parameter_to_value(getattr(model, p)) for p in model.param_names}
+        node = {}
+        for param_name in model.param_names:
+            param = getattr(model, param_name)
+            node[param_name] = parameter_to_value(param)
+        return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
-        model_type = self.model_type
-        model_kwargs = {}
-        for param in model_type.param_names:
-            if param in node:
-                model_kwargs[param] = node[param]
-        return model_type(**model_kwargs)
+        kwargs = {}
+        for param_name in self.model_type.param_names:
+            if param_name in node:
+                kwargs[param_name] = node[param_name]
+        return self.model_type(**kwargs)
