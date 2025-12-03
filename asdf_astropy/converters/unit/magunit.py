@@ -9,6 +9,6 @@ class MagUnitConverter(Converter):
         return {"unit": obj.physical_unit}
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.units import mag
-
-        return mag(node["unit"])
+        """TODO: Implement this function"""
+        from astropy.units.function.logarithmic import MagUnit
+        return MagUnit(node["unit"])
