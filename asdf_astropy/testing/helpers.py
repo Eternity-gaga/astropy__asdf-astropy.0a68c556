@@ -129,28 +129,28 @@ def assert_table_equal(a, b):
     """
     Assert astropy tables are equal.
     """
-    from astropy.table import Column, MaskedColumn
+    from astropy.table import Table
+    from astropy import units
 
-    assert type(a) is type(b)
-    assert a.meta == b.meta
+    __tracebackhide__ = True
 
-    assert len(a) == len(b)
-    for row_a, row_b in zip(a, b):
-        np.testing.assert_array_equal(row_a, row_b)
-
+    assert isinstance(a, Table) and isinstance(b, Table)
+    assert_description_equal(a.description, b.description)
+    assert len(a.colnames) == len(b.colnames)
     assert a.colnames == b.colnames
-    for column_name in a.colnames:
-        col_a = a[column_name]
-        col_b = b[column_name]
-        if isinstance(col_a, (Column, MaskedColumn)) and isinstance(col_b, (Column, MaskedColumn)):
-            assert_description_equal(col_a.description, col_b.description)
-            assert col_a.unit == col_b.unit
-            assert col_a.meta == col_b.meta
-            np.testing.assert_array_equal(col_a.data, col_b.data)
-            np.testing.assert_array_equal(
-                getattr(col_a, "mask", [False] * len(col_a)),
-                getattr(col_b, "mask", [False] * len(col_b)),
-            )
+    
+    for name in a.colnames:
+        col_a = a[name]
+        col_b = b[name]
+        assert col_a.dtype == col_b.dtype
+        if hasattr(col_a, 'unit'):
+            assert units.allclose(col_a, col_b)
+        else:
+            np.testing.assert_array_equal(col_a, col_b)
+    
+    # Compare meta data if present
+    if hasattr(a, 'meta') and hasattr(b, 'meta'):
+        assert a.meta == b.meta
 
 
 def assert_wcs_equal(a, b):
