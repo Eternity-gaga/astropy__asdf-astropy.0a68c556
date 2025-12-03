@@ -51,11 +51,6 @@ class ProjectionConverter(TransformConverterBase):
     def to_yaml_tree_transform(self, model, tag, ctx):
         if isinstance(model, self.pix2sky_type):
             direction = "pix2sky"
-        elif isinstance(model, self.sky2pix_type):
-            direction = "sky2pix"
-        else:
-            msg = f"Unrecognized projection model type: {type(model)}"
-            raise TypeError(msg)
 
         node = {p: parameter_to_value(getattr(model, p)) for p in model.param_names}
         node["direction"] = direction
