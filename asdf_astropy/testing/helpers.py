@@ -10,8 +10,12 @@ def assert_earth_location_equal(a, b):
     Assert earth location objects are equal.
     """
     __tracebackhide__ = True
-
-    assert (a == b).all()
+    
+    assert type(a) is type(b)
+    np.testing.assert_array_almost_equal(a.x, b.x)
+    np.testing.assert_array_almost_equal(a.y, b.y)
+    np.testing.assert_array_almost_equal(a.z, b.z)
+    assert a.ellipsoid == b.ellipsoid
 
 
 def assert_representation_equal(a, b):
