@@ -101,9 +101,8 @@ class NdarrayMixinConverter(Converter):
     types = ("astropy.table.ndarray_mixin.NdarrayMixin",)
 
     def to_yaml_tree(self, obj, tag, ctx):
-        import numpy as np
-
-        return {"array": np.asarray(obj)}
+        """TODO: Implement this function"""
+        return {"array": obj}
 
     def from_yaml_tree(self, node, tag, ctx):
         from astropy.table import NdarrayMixin
