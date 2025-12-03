@@ -78,7 +78,10 @@ def write_table(table, filename, data_key=None, make_tree=None, **kwargs):
         msg = "Options 'data_key' and 'make_tree' are not compatible"
         raise ValueError(msg)
 
-    tree = make_tree(table) if make_tree else {data_key or "data": table}
+    if make_tree:
+        tree = make_tree(table)
+    else:
+        tree = {data_key or "data": table}
 
     with asdf.AsdfFile(tree) as af:
         af.write_to(filename, **kwargs)
