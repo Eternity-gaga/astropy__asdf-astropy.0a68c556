@@ -29,10 +29,7 @@ class FitsConverter(Converter):
             hdu_node = {"header": header_node}
 
             if hdu.data is not None:
-                if hdu.data.dtype.names is not None:
-                    hdu_node["data"] = Table(hdu.data)
-                else:
-                    hdu_node["data"] = hdu.data
+                pass
 
             node.append(hdu_node)
 
