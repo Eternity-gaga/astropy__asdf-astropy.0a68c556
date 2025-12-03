@@ -10,25 +10,19 @@ class WCSConverter(Converter):
     types = ("astropy.wcs.wcs.WCS",)
 
     def from_yaml_tree(self, node, tag, ctx):
+        """TODO: Implement this function"""
+        from astropy.io import fits
         from astropy.wcs import WCS
-
-        hdulist = node["hdulist"]
-        attrs = node["attrs"]
-
-        if naxis := attrs.pop("naxis"):
-            hdulist[0].header["naxis"] = naxis
-
-        pixel_bounds = attrs.pop("pixel_bounds")
-
-        wcs = WCS(hdulist[0].header, fobj=hdulist, **attrs)
-
-        if wcs.sip is not None:
-            # work around a bug in astropy where sip headers lose precision
-            # see https://github.com/astropy/astropy/issues/17334
-            wcs.sip = wcs._read_sip_kw(hdulist[0].header, attrs.get("key", " "))
-            wcs.wcs.set()
-
-        wcs.pixel_bounds = pixel_bounds
+    
+        # Create WCS object from the FITS hdulist
+        hdulist = fits.HDUList.fromstring(node['hdulist'])
+        wcs = WCS(hdulist[0].header)
+    
+        # Set additional attributes if they exist
+        if 'attrs' in node:
+            for attr, value in node['attrs'].items():
+                setattr(wcs, attr, value)
+    
         return wcs
 
     def to_yaml_tree(self, wcs, tag, ctx):
