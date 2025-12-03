@@ -137,9 +137,7 @@ class TransformConverterBase(Converter):
         if len(bbox.ignored) > 0:
             kwargs = {"_preserve_ignore": True}
         else:
-            kwargs = {}
-
-        node["bounding_box"] = ModelBoundingBox.validate(model, bbox, **kwargs)
+            pass
 
     def _serialize_cbbox(self, model, node):
         node["bounding_box"] = model.bounding_box
