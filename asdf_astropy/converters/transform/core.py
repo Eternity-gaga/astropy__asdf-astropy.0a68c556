@@ -212,8 +212,10 @@ class SimpleTransformConverter(TransformConverterBase):
         return self._tags
 
     @property
+    @property
     def types(self):
-        return [self._model_type_name]
+        """Return the model type that this converter handles."""
+        return [self.model_type]
 
     @property
     def model_type(self):
