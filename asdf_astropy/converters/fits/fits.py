@@ -5,8 +5,6 @@ from asdf.tags.core.ndarray import NDArrayType
 def _card_to_node(card):
     from astropy.io.fits import Undefined
 
-    value = "" if isinstance(card.value, Undefined) else card.value
-
     if card.comment:
         return [card.keyword, value, card.comment]
 
