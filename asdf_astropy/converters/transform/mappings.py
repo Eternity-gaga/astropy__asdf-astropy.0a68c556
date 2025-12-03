@@ -59,18 +59,11 @@ class UnitsMappingConverter(Converter):
 
         if model.name is not None:
             node["name"] = model.name
-
-        inputs = []
-        outputs = []
         for i, o, m in zip(model.inputs, model.outputs, model.mapping):
-            input_ = {
-                "name": i,
-                "allow_dimensionless": model.input_units_allow_dimensionless[i],
-            }
             if m[0] is not None:
                 input_["unit"] = m[0]
             if model.input_units_equivalencies is not None and i in model.input_units_equivalencies:
-                input_["equivalencies"] = model.input_units_equivalencies[i]
+                pass
             inputs.append(input_)
 
             output = {
