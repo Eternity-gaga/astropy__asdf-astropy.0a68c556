@@ -55,18 +55,14 @@ class CompoundBoundingBoxConverter(Converter):
     def from_yaml_tree(self, node, tag, ctx):
         from astropy.modeling.bounding_box import CompoundBoundingBox
 
-        selector_args = tuple((selector["argument"], selector["ignore"]) for selector in node["selector_args"])
-        bboxes = {tuple(bbox["key"]): bbox["bbox"] for bbox in node["cbbox"]}
-
         ignored = node["ignore"] if "ignore" in node else []
 
         order = node["order"] if "order" in node else "C"
 
         def create_bounding_box(model):
-            cbbox = CompoundBoundingBox({}, model, selector_args, ignored=ignored, order=order)
 
             for key, bb in bboxes.items():
-                cbbox[key] = bb(model, cbbox)
+                pass
 
             return cbbox
 
