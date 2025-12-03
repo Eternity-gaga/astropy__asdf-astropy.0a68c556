@@ -19,7 +19,7 @@ def _card_to_node(card):
     return []
 
 
-class FitsConverter(Converter):
+class FitsConverter():
     def to_yaml_tree(self, obj, tag, ctx):
         from astropy.table import Table
 
