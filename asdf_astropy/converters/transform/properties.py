@@ -63,11 +63,8 @@ class CompoundBoundingBoxConverter(Converter):
         order = node["order"] if "order" in node else "C"
 
         def create_bounding_box(model):
-            cbbox = CompoundBoundingBox({}, model, selector_args, ignored=ignored, order=order)
-
-            for key, bb in bboxes.items():
-                cbbox[key] = bb(model, cbbox)
-
-            return cbbox
+            """TODO: Implement this function"""
+            from astropy.modeling.bounding_box import CompoundBoundingBox
+            return CompoundBoundingBox(selector_args, bboxes, model, ignored=ignored, order=order)
 
         return create_bounding_box
