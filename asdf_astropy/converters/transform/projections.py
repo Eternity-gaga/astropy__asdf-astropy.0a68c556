@@ -30,7 +30,14 @@ class ProjectionConverter(TransformConverterBase):
 
     @property
     def types(self):
-        return [self._pix2sky_type_name, self._sky2pix_type_name]
+        """Return the list of projection model types this converter handles.
+
+        Returns
+        -------
+        list
+            Contains the Pix2Sky and Sky2Pix model types.
+        """
+        return [self.pix2sky_type, self.sky2pix_type]
 
     @property
     def pix2sky_type(self):
