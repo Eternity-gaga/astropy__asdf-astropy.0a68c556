@@ -21,17 +21,12 @@ class SpectralCoordConverter(Converter):
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
+        """TODO: Implement this function"""
         from astropy.coordinates.spectral_coordinate import SpectralCoord
-
-        value = node["value"]
-        if isinstance(value, NDArrayType):
-            # TODO: Why doesn't NDArrayType work?  This needs some research
-            # and documentation.  See similar note in QuantityConverter.
-            value = value._make_array()
-
-        return SpectralCoord(
-            value,
-            unit=node["unit"],
-            observer=node.get("observer"),
-            target=node.get("target"),
-        )
+    
+        value = node['value']
+        unit = node['unit']
+        observer = node.get('observer')
+        target = node.get('target')
+    
+        return SpectralCoord(value, unit=unit, observer=observer, target=target)

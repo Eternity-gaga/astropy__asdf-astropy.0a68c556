@@ -84,8 +84,6 @@ class RotationSequenceConverter(TransformConverterBase):
         angles = node["angles"]
         axes_order = node["axes_order"]
         rotation_type = node["rotation_type"]
-        if rotation_type == "cartesian":
-            return rotations.RotationSequence3D(angles, axes_order=axes_order)
 
         if rotation_type == "spherical":
             return rotations.SphericalRotationSequence(angles, axes_order=axes_order)
