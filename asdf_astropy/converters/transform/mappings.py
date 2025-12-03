@@ -86,25 +86,38 @@ class UnitsMappingConverter(Converter):
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
+        """TODO: Implement this function"""
         from astropy.modeling.mappings import UnitsMapping
 
-        mapping = tuple((i.get("unit"), o.get("unit")) for i, o in zip(node["unit_inputs"], node["unit_outputs"]))
-
-        equivalencies = None
-        for i in node["unit_inputs"]:
-            if "equivalencies" in i:
-                if equivalencies is None:
-                    equivalencies = {}
-                equivalencies[i["name"]] = i["equivalencies"]
-
-        kwargs = {
-            "input_units_equivalencies": equivalencies,
-            "input_units_allow_dimensionless": {
-                i["name"]: i.get("allow_dimensionless", False) for i in node["unit_inputs"]
-            },
-        }
-
-        if "name" in node:
-            kwargs["name"] = node["name"]
-
-        return UnitsMapping(mapping, **kwargs)
+        name = node.get("name")
+    
+        # Process inputs
+        input_units = {}
+        input_units_allow_dimensionless = {}
+        input_units_equivalencies = {}
+        for input_ in node["unit_inputs"]:
+            input_name = input_["name"]
+            input_units[input_name] = input_.get("unit")
+            input_units_allow_dimensionless[input_name] = input_["allow_dimensionless"]
+            if "equivalencies" in input_:
+                input_units_equivalencies[input_name] = input_["equivalencies"]
+    
+        # Process outputs
+        output_units = {}
+        for output in node["unit_outputs"]:
+            output_name = output["name"]
+            output_units[output_name] = output.get("unit")
+    
+        # Create mapping
+        mapping = []
+        for input_, output in zip(node["unit_inputs"], node["unit_outputs"]):
+            mapping.append((input_.get("unit"), output.get("unit")))
+    
+        return UnitsMapping(
+            mapping,
+            input_units=input_units,
+            output_units=output_units,
+            input_units_allow_dimensionless=input_units_allow_dimensionless,
+            input_units_equivalencies=input_units_equivalencies if input_units_equivalencies else None,
+            name=name
+        )
