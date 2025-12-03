@@ -26,6 +26,7 @@ class ProjectionConverter(TransformConverterBase):
 
     @property
     def tags(self):
+        """TODO: Implement this function"""
         return self._tags
 
     @property
