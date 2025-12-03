@@ -17,8 +17,10 @@ class FrameConverter(Converter):
         return self._tags
 
     @property
+    @property
     def types(self):
-        return [self._frame_type_name]
+        """TODO: Implement this function"""
+        return (self.frame_type,)
 
     @property
     def frame_type(self):
