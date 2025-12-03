@@ -43,24 +43,6 @@ class FitsConverter(Converter):
 
         hdus = []
         first = True
-        for hdu_node in node:
-            header = fits.Header([fits.Card(*x) for x in hdu_node["header"]])
-
-            data = hdu_node.get("data")
-            if isinstance(data, NDArrayType):
-                # TODO: Why doesn't NDArrayType work?  This needs some research
-                # and documentation.
-                data = data._make_array()
-
-            if first:
-                hdu = fits.PrimaryHDU(data=data, header=header)
-                first = False
-            elif data.dtype.names is not None:
-                hdu = fits.BinTableHDU(data=data, header=header)
-            else:
-                hdu = fits.ImageHDU(data=data, header=header)
-
-            hdus.append(hdu)
 
         return fits.HDUList(hdus)
 
