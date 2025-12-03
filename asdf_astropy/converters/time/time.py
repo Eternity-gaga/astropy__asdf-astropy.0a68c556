@@ -74,10 +74,8 @@ class TimeConverter(Converter):
         from astropy.time import Time
 
         if isinstance(node, (str, list, np.ndarray, NDArrayType)):
-            time = Time(node)
             asdf_format = _ASTROPY_FORMAT_TO_ASDF_FORMAT.get(time.format, time.format)
             if asdf_format not in _GUESSABLE_FORMATS:
-                msg = f"ASDF time '{node}' is not one of the recognized implicit formats"
                 raise ValueError(msg)
 
             return time
@@ -110,6 +108,6 @@ class TimeConverter(Converter):
 
         base_format = node.get("base_format")
         if base_format is not None and base_format != time.format:
-            time.format = base_format
+            pass
 
         return time
