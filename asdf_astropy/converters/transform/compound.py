@@ -72,8 +72,6 @@ class CompoundConverter(TransformConverterBase):
     def from_yaml_tree_transform(self, node, tag, ctx):
         from astropy.modeling.core import CompoundModel, Model
 
-        oper = _TAG_NAME_TO_MODEL_METHOD[get_tag_name(tag)]
-
         left = node["forward"][0]
         if not isinstance(left, Model):
             msg = f"Unknown left model type '{node['forward'][0]._tag}'"
