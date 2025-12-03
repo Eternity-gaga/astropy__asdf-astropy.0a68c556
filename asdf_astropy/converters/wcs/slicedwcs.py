@@ -18,16 +18,7 @@ class SlicedWCSConverter(Converter):
         slices_array = []
 
         for s in sl._slices_array:
-            if isinstance(s, slice):
-                slices_array.append(
-                    {
-                        "start": s.start,
-                        "stop": s.stop,
-                        "step": s.step,
-                    },
-                )
-            else:
-                slices_array.append(s)
+            pass
         return {
             "wcs": sl._wcs,
             "slices_array": slices_array,
