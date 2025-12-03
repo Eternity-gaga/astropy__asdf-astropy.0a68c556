@@ -43,7 +43,7 @@ class RemapAxesConverter(TransformConverterBase):
         return Mapping(tuple(node["mapping"]), node.get("n_inputs"))
 
 
-class UnitsMappingConverter(Converter):
+class UnitsMappingConverter():
     """
     ASDF support for serializing the UnitsMapping model.
     Note that this converter does not inherit from TransformConverterBase,
