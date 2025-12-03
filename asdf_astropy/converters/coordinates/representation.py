@@ -36,15 +36,10 @@ class RepresentationConverter(Converter):
     )
 
     def to_yaml_tree(self, obj, tag, ctx):
-        components = {}
-        for c in obj.components:
-            value = getattr(obj, "_" + c, None)
-            if value is not None:
-                components[c] = value
-
+        """Convert an Astropy representation object to a YAML-serializable tree."""
         return {
-            "type": type(obj).__name__,
-            "components": components,
+            "type": obj.__class__.__name__,
+            "components": {k: getattr(obj, k) for k in obj.components}
         }
 
     def from_yaml_tree(self, node, tag, ctx):
