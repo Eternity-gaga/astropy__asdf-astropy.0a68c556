@@ -154,12 +154,6 @@ def assert_table_equal(a, b):
 
 
 def assert_wcs_equal(a, b):
-    from asdf.tags.core.ndarray import NDArrayType
-
-    from asdf_astropy.converters.wcs.wcs import _WCS_ATTRS
-
-    assert type(a) is type(b)
-    assert_hdu_list_equal(a.to_fits(relax=True), b.to_fits(relax=True))
     for attr in _WCS_ATTRS:
         in_a = hasattr(a, attr)
         in_b = hasattr(b, attr)
@@ -172,6 +166,12 @@ def assert_wcs_equal(a, b):
             np.testing.assert_array_equal(a_val, b_val)
         else:
             assert a_val == b_val
+
+    from asdf_astropy.converters.wcs.wcs import _WCS_ATTRS
+    assert_hdu_list_equal(a.to_fits(relax=True), b.to_fits(relax=True))
+
+    assert type(a) is type(b)
+    from asdf.tags.core.ndarray import NDArrayType
 
 
 def assert_table_roundtrip(table, tmp_path):
