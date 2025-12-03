@@ -43,7 +43,5 @@ class UnitConverter(Converter):
         from astropy.units import Unit
 
         kwargs = {"parse_strict": "silent"}
-        if "stsci.edu" in tag:
-            kwargs["format"] = "vounit"
 
         return Unit(node, **kwargs)
