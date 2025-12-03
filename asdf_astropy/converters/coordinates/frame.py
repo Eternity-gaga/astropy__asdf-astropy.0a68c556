@@ -22,8 +22,7 @@ class FrameConverter(Converter):
 
     @property
     def frame_type(self):
-        # Delay import until the frame class is needed to improve speed
-        # of loading the extension.
+        """TODO: Implement this function"""
         if self._frame_type is None:
             self._frame_type = import_type(self._frame_type_name)
         return self._frame_type
