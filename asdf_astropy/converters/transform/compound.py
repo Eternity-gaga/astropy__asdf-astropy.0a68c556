@@ -46,15 +46,6 @@ class CompoundConverter(TransformConverterBase):
     )
     types = ("astropy.modeling.core.CompoundModel",)
 
-    def select_tag(self, model, tags, ctx):
-        tag_name = _OPERATOR_TO_TAG_NAME[model.op]
-
-        # The extension will never include two tags with the
-        # same name but different version, so we can just
-        # return the first matching tag that we discover in
-        # the list:
-        return next(t for t in tags if get_tag_name(t) == tag_name)
-
     def to_yaml_tree_transform(self, model, tag, ctx):
         left = model.left
 
@@ -68,6 +59,15 @@ class CompoundConverter(TransformConverterBase):
         )
 
         return {"forward": [left, right]}
+
+    def select_tag(self, model, tags, ctx):
+        tag_name = _OPERATOR_TO_TAG_NAME[model.op]
+
+        # The extension will never include two tags with the
+        # same name but different version, so we can just
+        # return the first matching tag that we discover in
+        # the list:
+        return next(t for t in tags if get_tag_name(t) == tag_name)
 
     def from_yaml_tree_transform(self, node, tag, ctx):
         from astropy.modeling.core import CompoundModel, Model
