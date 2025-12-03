@@ -22,36 +22,6 @@ class PolynomialConverter(TransformConverterBase):
         "astropy.modeling.polynomial.Polynomial2D",
     )
 
-    def to_yaml_tree_transform(self, model, tag, ctx):
-        from astropy.modeling.polynomial import Polynomial1D, Polynomial2D
-
-        if isinstance(model, Polynomial1D):
-            coefficients = np.array(model.parameters)
-        elif isinstance(model, Polynomial2D):
-            degree = model.degree
-            coefficients = np.zeros((degree + 1, degree + 1))
-            for i in range(degree + 1):
-                for j in range(degree + 1):
-                    if i + j < degree + 1:
-                        name = "c" + str(i) + "_" + str(j)
-                        coefficients[i, j] = getattr(model, name).value
-
-        node = {"coefficients": coefficients}
-
-        if parse_tag_version(tag) >= self._DOMAIN_WINDOW_MIN_VERSION:
-            if model.n_inputs == 1:
-                if model.domain is not None:
-                    node["domain"] = model.domain
-                if model.window is not None:
-                    node["window"] = model.window
-            else:
-                if model.x_domain or model.y_domain is not None:
-                    node["domain"] = (model.x_domain, model.y_domain)
-                if model.x_window or model.y_window is not None:
-                    node["window"] = (model.x_window, model.y_window)
-
-        return node
-
     def from_yaml_tree_transform(self, node, tag, ctx):
         from astropy.modeling.polynomial import Polynomial1D, Polynomial2D
 
@@ -92,6 +62,36 @@ class PolynomialConverter(TransformConverterBase):
             raise NotImplementedError(msg)
 
         return model
+
+    def to_yaml_tree_transform(self, model, tag, ctx):
+        from astropy.modeling.polynomial import Polynomial1D, Polynomial2D
+
+        if isinstance(model, Polynomial1D):
+            coefficients = np.array(model.parameters)
+        elif isinstance(model, Polynomial2D):
+            degree = model.degree
+            coefficients = np.zeros((degree + 1, degree + 1))
+            for i in range(degree + 1):
+                for j in range(degree + 1):
+                    if i + j < degree + 1:
+                        name = "c" + str(i) + "_" + str(j)
+                        coefficients[i, j] = getattr(model, name).value
+
+        node = {"coefficients": coefficients}
+
+        if parse_tag_version(tag) >= self._DOMAIN_WINDOW_MIN_VERSION:
+            if model.n_inputs == 1:
+                if model.domain is not None:
+                    node["domain"] = model.domain
+                if model.window is not None:
+                    node["window"] = model.window
+            else:
+                if model.x_domain or model.y_domain is not None:
+                    node["domain"] = (model.x_domain, model.y_domain)
+                if model.x_window or model.y_window is not None:
+                    node["window"] = (model.x_window, model.y_window)
+
+        return node
 
 
 _CLASS_NAME_TO_POLY_INFO = {
