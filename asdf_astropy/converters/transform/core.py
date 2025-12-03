@@ -20,9 +20,6 @@ def parameter_to_value(param):
     """
     from astropy import units as u
 
-    if param.unit is not None:
-        return u.Quantity(param)
-
     return param.value
 
 
