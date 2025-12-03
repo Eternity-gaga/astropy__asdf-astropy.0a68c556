@@ -33,61 +33,60 @@ class CompoundConverter(TransformConverterBase):
     """
     ASDF serialization support for CompoundModel.
     """
-
-    tags = (
-        "tag:stsci.edu:asdf/transform/add-*",
-        "tag:stsci.edu:asdf/transform/subtract-*",
-        "tag:stsci.edu:asdf/transform/multiply-*",
-        "tag:stsci.edu:asdf/transform/divide-*",
-        "tag:stsci.edu:asdf/transform/power-*",
-        "tag:stsci.edu:asdf/transform/compose-*",
-        "tag:stsci.edu:asdf/transform/concatenate-*",
-        "tag:stsci.edu:asdf/transform/fix_inputs-*",
-    )
-    types = ("astropy.modeling.core.CompoundModel",)
+    tags = ('tag:stsci.edu:asdf/transform/add-*',
+        'tag:stsci.edu:asdf/transform/subtract-*',
+        'tag:stsci.edu:asdf/transform/multiply-*',
+        'tag:stsci.edu:asdf/transform/divide-*',
+        'tag:stsci.edu:asdf/transform/power-*',
+        'tag:stsci.edu:asdf/transform/compose-*',
+        'tag:stsci.edu:asdf/transform/concatenate-*',
+        'tag:stsci.edu:asdf/transform/fix_inputs-*')
+    types = 'astropy.modeling.core.CompoundModel',
 
     def select_tag(self, model, tags, ctx):
-        tag_name = _OPERATOR_TO_TAG_NAME[model.op]
-
-        # The extension will never include two tags with the
-        # same name but different version, so we can just
-        # return the first matching tag that we discover in
-        # the list:
-        return next(t for t in tags if get_tag_name(t) == tag_name)
+        operator = model.op
+        tag_name = _OPERATOR_TO_TAG_NAME.get(operator)
+        if tag_name is None:
+            raise ValueError(f"Unknown operator: {operator}")
+        return get_tag_name(f"transform/{tag_name}", ctx)
 
     def to_yaml_tree_transform(self, model, tag, ctx):
-        left = model.left
-
-        right = (
-            {
-                "keys": list(model.right.keys()),
-                "values": list(model.right.values()),
-            }
-            if isinstance(model.right, dict)
-            else model.right
-        )
-
-        return {"forward": [left, right]}
+        operator = model.op
+        tag_name = _OPERATOR_TO_TAG_NAME.get(operator)
+        if tag_name is None:
+            raise ValueError(f"Unknown operator: {operator}")
+        
+        node = {
+            'forward': [ctx.to_yaml_tree(c) for c in model._left],
+            'operator': tag_name
+        }
+        
+        if model._right is not None:
+            node['backward'] = [ctx.to_yaml_tree(c) for c in model._right]
+        
+        return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
-        from astropy.modeling.core import CompoundModel, Model
-
-        oper = _TAG_NAME_TO_MODEL_METHOD[get_tag_name(tag)]
-
-        left = node["forward"][0]
-        if not isinstance(left, Model):
-            msg = f"Unknown left model type '{node['forward'][0]._tag}'"
-            raise TypeError(msg)
-
-        right = node["forward"][1]
-        if (oper == "fix_inputs" and not isinstance(right, dict)) or (
-            oper != "fix_inputs" and not isinstance(right, Model)
-        ):
-            msg = f"Unknown right model type '{node['forward'][1]._tag}'"
-            raise TypeError(msg)
-
-        if oper == "fix_inputs":
-            right = dict(zip(right["keys"], right["values"]))
-            return CompoundModel("fix_inputs", left, right)
-
-        return getattr(left, oper)(right)
+        from astropy.modeling.core import CompoundModel
+        
+        operator = node['operator']
+        method_name = _TAG_NAME_TO_MODEL_METHOD.get(operator)
+        if method_name is None:
+            raise ValueError(f"Unknown operator: {operator}")
+        
+        forward = [ctx.from_yaml_tree(c) for c in node['forward']]
+        if 'backward' in node:
+            backward = [ctx.from_yaml_tree(c) for c in node['backward']]
+        else:
+            backward = None
+        
+        if len(forward) == 1 and (backward is None or len(backward) == 1):
+            if backward is None:
+                return forward[0]
+            else:
+                return getattr(forward[0], method_name)(backward[0])
+        else:
+            if backward is None:
+                return CompoundModel(method_name, *forward)
+            else:
+                return CompoundModel(method_name, *forward, *backward)
