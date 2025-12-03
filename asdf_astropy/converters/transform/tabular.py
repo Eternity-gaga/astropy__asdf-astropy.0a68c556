@@ -26,31 +26,30 @@ class TabularConverter(TransformConverterBase):
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
-        from astropy.modeling import tabular
-
-        lookup_table = node.pop("lookup_table")
-        dim = lookup_table.ndim
-        fill_value = node.pop("fill_value", None)
-        if dim == 1:
-            points = (node["points"][0],)
-            model = tabular.Tabular1D(
-                points=points,
-                lookup_table=lookup_table,
-                method=node["method"],
-                bounds_error=node["bounds_error"],
-                fill_value=fill_value,
-            )
-        elif dim == 2:  # noqa: PLR2004
-            points = tuple(node["points"])
-            model = tabular.Tabular2D(
-                points=points,
-                lookup_table=lookup_table,
-                method=node["method"],
-                bounds_error=node["bounds_error"],
-                fill_value=fill_value,
-            )
+        """TODO: Implement this function"""
+        from astropy.modeling.tabular import Tabular1D, Tabular2D
+    
+        # Determine model type from tag
+        if '1d' in tag.lower():
+            model_class = Tabular1D
         else:
-            msg = "tabular models with ndim > 2 are not supported "
-            raise NotImplementedError(msg)
-
-        return model
+            model_class = Tabular2D
+    
+        # Get required parameters from node
+        lookup_table = node['lookup_table']
+        points = node['points']
+        method = node['method']
+        bounds_error = node['bounds_error']
+    
+        # Optional parameter
+        fill_value = node.get('fill_value')
+    
+        # Create and return the model
+        return model_class(
+            points=points,
+            lookup_table=lookup_table,
+            method=method,
+            bounds_error=bounds_error,
+            fill_value=fill_value,
+            name=node.get('name')
+        )
