@@ -48,20 +48,32 @@ class ColumnConverter(Converter):
 
 
 class AsdfTableConverter(Converter):
-    tags = (
-        "tag:stsci.edu:asdf/core/table-*",
-        "tag:stsci.edu:asdf/table/table-*",
-    )
+    tags = ('tag:stsci.edu:asdf/core/table-*',
+        'tag:stsci.edu:asdf/table/table-*')
     types = ()
 
     def to_yaml_tree(self, obj, tag, ctx):
-        msg = "astropy does not support writing astropy.table.Table with the ASDF table-1.0.0 tag"
-        raise NotImplementedError(msg)
+        """Convert an ASDF table to a YAML tree."""
+        node = {
+            "columns": [obj[name] for name in obj.colnames],
+            "colnames": obj.colnames,
+        }
+
+        if hasattr(obj, 'meta') and obj.meta:
+            node["meta"] = obj.meta
+
+        return node
 
     def from_yaml_tree(self, node, tag, ctx):
+        """Convert a YAML tree to an ASDF table."""
         from astropy.table import Table
 
-        return Table(node["columns"], meta=node.get("meta"))
+        table = Table(meta=node.get("meta"))
+
+        for name, column in zip(node["colnames"], node["columns"]):
+            table[name] = column
+
+        return table
 
 
 class AstropyTableConverter(Converter):
