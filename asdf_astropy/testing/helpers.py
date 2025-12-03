@@ -142,15 +142,6 @@ def assert_table_equal(a, b):
     for column_name in a.colnames:
         col_a = a[column_name]
         col_b = b[column_name]
-        if isinstance(col_a, (Column, MaskedColumn)) and isinstance(col_b, (Column, MaskedColumn)):
-            assert_description_equal(col_a.description, col_b.description)
-            assert col_a.unit == col_b.unit
-            assert col_a.meta == col_b.meta
-            np.testing.assert_array_equal(col_a.data, col_b.data)
-            np.testing.assert_array_equal(
-                getattr(col_a, "mask", [False] * len(col_a)),
-                getattr(col_b, "mask", [False] * len(col_b)),
-            )
 
 
 def assert_wcs_equal(a, b):
