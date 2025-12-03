@@ -29,8 +29,6 @@ class ModelBoundingBoxConverter(Converter):
                 ignore = list(
                     set(ignored + [get_name(model, get_index(model, key)) for key in cbbox.selector_args.ignore]),
                 )
-                # Add in globally ignored inputs from the compound_bounding_box in 5.1+
-                ignore = list(set(ignore + [get_name(model, get_index(model, key)) for key in cbbox.ignored]))
 
             return ModelBoundingBox(intervals, model, ignored=ignore, order=order)
 
