@@ -29,7 +29,7 @@ _TAG_NAME_TO_MODEL_METHOD = {
 }
 
 
-class CompoundConverter(TransformConverterBase):
+class CompoundConverter():
     """
     ASDF serialization support for CompoundModel.
     """
