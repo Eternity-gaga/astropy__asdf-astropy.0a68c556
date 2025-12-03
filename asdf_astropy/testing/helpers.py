@@ -135,8 +135,6 @@ def assert_table_equal(a, b):
     assert a.meta == b.meta
 
     assert len(a) == len(b)
-    for row_a, row_b in zip(a, b):
-        np.testing.assert_array_equal(row_a, row_b)
 
     assert a.colnames == b.colnames
     for column_name in a.colnames:
