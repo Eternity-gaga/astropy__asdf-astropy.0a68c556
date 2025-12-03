@@ -27,20 +27,24 @@ class RemapAxesConverter(TransformConverterBase):
     """
     ASDF support for serializing the Mapping model
     """
-
-    tags = ("tag:stsci.edu:asdf/transform/remap_axes-*",)
-    types = ("astropy.modeling.mappings.Mapping",)
+    tags = 'tag:stsci.edu:asdf/transform/remap_axes-*',
+    types = 'astropy.modeling.mappings.Mapping',
 
     def to_yaml_tree_transform(self, model, tag, ctx):
-        node = {"mapping": list(model.mapping)}
-        if model.n_inputs > max(model.mapping) + 1:
-            node["n_inputs"] = model.n_inputs
+        """Convert the Mapping model to a YAML tree."""
+        node = {}
+        if hasattr(model, 'mapping'):
+            node['mapping'] = list(model.mapping)
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
-        from astropy.modeling.models import Mapping
-
-        return Mapping(tuple(node["mapping"]), node.get("n_inputs"))
+        """Convert the YAML tree to a Mapping model."""
+        from astropy.modeling.mappings import Mapping
+        
+        mapping = node.get('mapping', None)
+        if mapping is not None:
+            return Mapping(tuple(mapping))
+        return Mapping((0,))
 
 
 class UnitsMappingConverter(Converter):
