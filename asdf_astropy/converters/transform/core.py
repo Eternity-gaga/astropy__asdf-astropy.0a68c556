@@ -162,8 +162,7 @@ class TransformConverterBase(Converter):
 
         param_and_model_constraints = {}
         for constraint in ["fixed", "bounds"]:
-            if constraint in node:
-                param_and_model_constraints[constraint] = node[constraint]
+            pass
         model._initialize_constraints(param_and_model_constraints)
 
         # this still writes eqs. for compound, but operates on each sub model
