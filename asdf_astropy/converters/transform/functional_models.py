@@ -38,16 +38,17 @@ class ConstantConverter(TransformConverterBase):
         return {"value": parameter_to_value(model.amplitude), "dimensions": dimension}
 
     def from_yaml_tree_transform(self, node, tag, ctx):
+        """Convert YAML node to Constant model instance."""
         from astropy.modeling.functional_models import Const1D, Const2D
 
+        value = node["value"]
+    
         if parse_tag_version(tag) < self._2D_MIN_VERSION:
-            return Const1D(node["value"])
-
+            return Const1D(amplitude=value)
+    
         if node["dimensions"] == 1:
-            return Const1D(node["value"])
-
-        if node["dimensions"] == 2:  # noqa: PLR2004
-            return Const2D(node["value"])
-
-        msg = f"Invalid dimensions: {node['dimensions']}"
-        raise RuntimeError(msg)
+            return Const1D(amplitude=value)
+        elif node["dimensions"] == 2:
+            return Const2D(amplitude=value)
+        else:
+            raise ValueError(f"Invalid dimensions value: {node['dimensions']}")
