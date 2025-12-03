@@ -16,5 +16,6 @@ def import_type(type_name):
     -------
     type
     """
-    module_name, class_name = type_name.rsplit(".", 1)
-    return getattr(importlib.import_module(module_name), class_name)
+    module_name, type_name = type_name.rsplit('.', 1)
+    module = importlib.import_module(module_name)
+    return getattr(module, type_name)
