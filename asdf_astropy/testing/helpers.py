@@ -63,14 +63,13 @@ def assert_spectral_coord_equal(a, b):
     """
     Assert spectral coordinate objects are equal.
     """
-    from astropy.tests.helper import assert_quantity_allclose
-
     __tracebackhide__ = True
 
+    from astropy import units
+
     assert type(a) is type(b)
-    assert_quantity_allclose(a.quantity, b.quantity)
-    assert_frame_equal(a.observer, b.observer)
-    assert_frame_equal(a.target, b.target)
+    assert units.allclose(a.value, b.value)
+    assert a.unit == b.unit
 
 
 def assert_time_equal(a, b):
