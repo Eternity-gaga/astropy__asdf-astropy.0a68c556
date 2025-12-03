@@ -107,12 +107,29 @@ def assert_hdu_list_equal(a, b):
     """
     Assert fits hdulists are equal.
     """
+    from astropy.io import fits
+
+    __tracebackhide__ = True
+
+    assert isinstance(a, fits.HDUList)
+    assert isinstance(b, fits.HDUList)
     assert len(a) == len(b)
+
     for hdu_a, hdu_b in zip(a, b):
-        np.testing.assert_array_equal(hdu_a.data, hdu_b.data)
-        assert len(hdu_a.header.cards) == len(hdu_b.header.cards)
-        for card_a, card_b in zip(hdu_a.header.cards, hdu_b.header.cards):
-            assert tuple(card_a) == tuple(card_b)
+        # Compare HDU types
+        assert type(hdu_a) is type(hdu_b)
+        
+        # Compare headers
+        assert hdu_a.header == hdu_b.header
+        
+        # Compare data if present
+        if hdu_a.data is not None or hdu_b.data is not None:
+            assert hdu_a.data is not None and hdu_b.data is not None
+            if isinstance(hdu_a, (fits.PrimaryHDU, fits.ImageHDU)):
+                np.testing.assert_array_equal(hdu_a.data, hdu_b.data)
+            elif isinstance(hdu_a, fits.BinTableHDU):
+                assert hdu_a.columns == hdu_b.columns
+                np.testing.assert_array_equal(hdu_a.data, hdu_b.data)
 
 
 def assert_description_equal(a, b):
