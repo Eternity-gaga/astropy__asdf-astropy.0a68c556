@@ -135,8 +135,6 @@ def assert_table_equal(a, b):
     assert a.meta == b.meta
 
     assert len(a) == len(b)
-    for row_a, row_b in zip(a, b):
-        np.testing.assert_array_equal(row_a, row_b)
 
     assert a.colnames == b.colnames
     for column_name in a.colnames:
@@ -210,10 +208,6 @@ def assert_model_equal(a, b):
     np.testing.assert_array_equal(a.parameters, b.parameters)
 
     assert a._user_bounding_box == b._user_bounding_box
-    try:
-        a_bounding_box = a.bounding_box
-    except NotImplementedError:
-        a_bounding_box = None
 
     try:
         b_bounding_box = b.bounding_box

@@ -15,20 +15,18 @@ class SlicedWCSConverter(Converter):
         return SlicedLowLevelWCS(wcs, slice_array)
 
     def to_yaml_tree(self, sl, tag, ctx):
+        """TODO: Implement this function"""
         slices_array = []
-
         for s in sl._slices_array:
-            if isinstance(s, slice):
-                slices_array.append(
-                    {
-                        "start": s.start,
-                        "stop": s.stop,
-                        "step": s.step,
-                    },
-                )
-            else:
+            if isinstance(s, int):
                 slices_array.append(s)
+            else:
+                slices_array.append({
+                    "start": s.start,
+                    "stop": s.stop,
+                    "step": s.step
+                })
         return {
             "wcs": sl._wcs,
-            "slices_array": slices_array,
+            "slices_array": slices_array
         }
