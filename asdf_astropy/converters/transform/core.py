@@ -145,8 +145,7 @@ class TransformConverterBase(Converter):
         node["bounding_box"] = model.bounding_box
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.modeling.core import CompoundModel
-
+        """TODO: Implement this function"""
         model = self.from_yaml_tree_transform(node, tag, ctx)
 
         if "name" in node:
@@ -158,22 +157,23 @@ class TransformConverterBase(Converter):
         if "outputs" in node:
             model.outputs = tuple(node["outputs"])
 
-        self._deserialize_bounding_box(model, node)
-
-        param_and_model_constraints = {}
-        for constraint in ["fixed", "bounds"]:
-            if constraint in node:
-                param_and_model_constraints[constraint] = node[constraint]
-        model._initialize_constraints(param_and_model_constraints)
-
-        # this still writes eqs. for compound, but operates on each sub model
-        if "input_units_equivalencies" in node and not isinstance(model, CompoundModel):
-            model.input_units_equivalencies = node["input_units_equivalencies"]
-
-        yield model
-
         if "inverse" in node:
             model.inverse = node["inverse"]
+
+        self._deserialize_bounding_box(model, node)
+
+        if "fixed" in node:
+            for param_name, fixed in node["fixed"].items():
+                model.fixed[param_name] = fixed
+
+        if "bounds" in node:
+            for param_name, bounds in node["bounds"].items():
+                model.bounds[param_name] = bounds
+
+        if "input_units_equivalencies" in node:
+            model.input_units_equivalencies = node["input_units_equivalencies"]
+
+        return model
 
     def _deserialize_bounding_box(self, model, node):
         if "bounding_box" in node:
