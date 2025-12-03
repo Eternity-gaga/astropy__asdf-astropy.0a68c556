@@ -15,17 +15,17 @@ def assert_earth_location_equal(a, b):
 
 
 def assert_representation_equal(a, b):
+    for component in a.components:
+        assert units.allclose(getattr(a, component), getattr(b, component))
+    from astropy import units
     """
     Assert representation objects are equal.
     """
-    from astropy import units
 
     __tracebackhide__ = True
 
     assert type(a) is type(b)
     assert a.components == b.components
-    for component in a.components:
-        assert units.allclose(getattr(a, component), getattr(b, component))
 
 
 def assert_sky_coord_equal(a, b):
