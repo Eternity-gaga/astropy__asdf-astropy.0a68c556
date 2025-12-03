@@ -217,8 +217,6 @@ class SimpleTransformConverter(TransformConverterBase):
 
     @property
     def model_type(self):
-        # Delay import until the model class is needed to improve speed
-        # of loading the extension.
         if self._model_type is None:
             self._model_type = import_type(self._model_type_name)
         return self._model_type
