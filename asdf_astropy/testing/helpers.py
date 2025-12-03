@@ -262,6 +262,10 @@ def assert_model_roundtrip(model, tmp_path, version=None):
 
 
 def assert_wcs_roundtrip(wcs, tmp_path, version=None):
+    """
+    Assert that a WCS object can be written to an ASDF file and read back
+    in without losing any of its essential properties.
+    """
     import asdf
 
     path = str(tmp_path / "test.asdf")
@@ -271,3 +275,4 @@ def assert_wcs_roundtrip(wcs, tmp_path, version=None):
 
     with asdf.open(path) as af:
         assert_wcs_equal(wcs, af["wcs"])
+        return af["wcs"]
