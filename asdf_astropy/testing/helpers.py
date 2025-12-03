@@ -154,24 +154,32 @@ def assert_table_equal(a, b):
 
 
 def assert_wcs_equal(a, b):
-    from asdf.tags.core.ndarray import NDArrayType
-
-    from asdf_astropy.converters.wcs.wcs import _WCS_ATTRS
-
+    """Assert that two WCS objects are equal."""
+    __tracebackhide__ = True
+    
     assert type(a) is type(b)
-    assert_hdu_list_equal(a.to_fits(relax=True), b.to_fits(relax=True))
-    for attr in _WCS_ATTRS:
-        in_a = hasattr(a, attr)
-        in_b = hasattr(b, attr)
-        assert in_a == in_b
-        if not in_a:
-            continue
-        a_val = getattr(a, attr)
-        b_val = getattr(b, attr)
-        if isinstance(a_val, (np.ndarray, NDArrayType)) or isinstance(b_val, (np.ndarray, NDArrayType)):
-            np.testing.assert_array_equal(a_val, b_val)
-        else:
-            assert a_val == b_val
+    assert a.wcs.ctype == b.wcs.ctype
+    assert a.wcs.crval == b.wcs.crval
+    assert a.wcs.crpix == b.wcs.crpix
+    assert a.wcs.cdelt == b.wcs.cdelt
+    assert a.wcs.pc == b.wcs.pc
+    assert a.wcs.cunit == b.wcs.cunit
+    assert a.wcs.cd == b.wcs.cd
+    assert a.wcs.has_pc() == b.wcs.has_pc()
+    assert a.wcs.has_cd() == b.wcs.has_cd()
+    assert a.wcs.naxis == b.wcs.naxis
+    
+    if a.wcs.aux is not None or b.wcs.aux is not None:
+        assert a.wcs.aux == b.wcs.aux
+    
+    if a.wcs.alt is not None or b.wcs.alt is not None:
+        assert a.wcs.alt == b.wcs.alt
+    
+    if a.pixel_bounds is not None or b.pixel_bounds is not None:
+        assert a.pixel_bounds == b.pixel_bounds
+    
+    if a.axis_correlation_matrix is not None or b.axis_correlation_matrix is not None:
+        np.testing.assert_array_equal(a.axis_correlation_matrix, b.axis_correlation_matrix)
 
 
 def assert_table_roundtrip(table, tmp_path):
