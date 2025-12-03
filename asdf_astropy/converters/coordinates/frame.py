@@ -5,12 +5,10 @@ from asdf_astropy.converters.utils import import_type
 
 class FrameConverter(Converter):
     def __init__(self, tags, frame_type_name):
+        """TODO: Implement this function"""
+        self._tags = tags
         self._frame_type_name = frame_type_name
         self._frame_type = None
-
-        if isinstance(tags, str):
-            tags = [tags]
-        self._tags = tags
 
     @property
     def tags(self):
@@ -29,21 +27,18 @@ class FrameConverter(Converter):
         return self._frame_type
 
     def to_yaml_tree(self, obj, tag, ctx):
-        node = {}
-
-        if obj.has_data:
-            node["data"] = obj.data
-
-        # TODO: Figure out why we can't use the frame_attributes
-        # values and document.
-        frame_attributes = {}
+        """TODO: Implement this function"""
+        result = {"frame_attributes": {}}
+    
+        # Check if the frame has data (like coordinate data)
+        if hasattr(obj, "data") and obj.data is not None:
+            result["data"] = obj.data
+        
+        # Add all frame attributes
         for attr in obj.frame_attributes:
-            value = getattr(obj, attr, None)
-            if value is not None:
-                frame_attributes[attr] = value
-        node["frame_attributes"] = frame_attributes
-
-        return node
+            result["frame_attributes"][attr] = getattr(obj, attr)
+        
+        return result
 
     def from_yaml_tree(self, node, tag, ctx):
         data = node.get("data", None)
