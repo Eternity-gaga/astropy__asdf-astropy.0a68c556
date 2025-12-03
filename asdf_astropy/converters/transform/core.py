@@ -182,10 +182,10 @@ class TransformConverterBase(Converter):
             if isinstance(bounding_box, list):
                 model.bounding_box = bounding_box
             elif callable(bounding_box):
-                model.bounding_box = bounding_box(model)
-            else:
                 msg = f"Cannot form bounding_box from: {bounding_box}"
                 raise TypeError(msg)
+            else:
+                model.bounding_box = bounding_box(model)
 
 
 class SimpleTransformConverter(TransformConverterBase):
