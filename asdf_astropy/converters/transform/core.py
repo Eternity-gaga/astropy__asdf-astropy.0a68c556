@@ -18,12 +18,10 @@ def parameter_to_value(param):
     -------
     astropy.units.Quantity or float
     """
-    from astropy import units as u
-
     if param.unit is not None:
-        return u.Quantity(param)
-
-    return param.value
+        from astropy.units import Quantity
+        return Quantity(param.value, param.unit)
+    return float(param.value)
 
 
 # One converter, UnitsMappingConverter, does not inherit
