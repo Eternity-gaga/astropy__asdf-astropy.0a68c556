@@ -130,16 +130,8 @@ class TransformConverterBase(Converter):
                 self._serialize_cbbox(model, node)
 
     def _serialize_bbox(self, model, node):
-        from astropy.modeling.bounding_box import ModelBoundingBox
-
-        bbox = model.bounding_box
-
-        if len(bbox.ignored) > 0:
-            kwargs = {"_preserve_ignore": True}
-        else:
-            kwargs = {}
-
-        node["bounding_box"] = ModelBoundingBox.validate(model, bbox, **kwargs)
+        """TODO: Implement this function"""
+        node["bounding_box"] = model.bounding_box
 
     def _serialize_cbbox(self, model, node):
         node["bounding_box"] = model.bounding_box
