@@ -195,8 +195,6 @@ def assert_model_equal(a, b):
     """
     Assert that two model instances are equivalent.
     """
-    if a is None and b is None:
-        return
 
     assert a.__class__ == b.__class__
 
