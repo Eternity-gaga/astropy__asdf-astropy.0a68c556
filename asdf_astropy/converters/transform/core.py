@@ -176,16 +176,17 @@ class TransformConverterBase(Converter):
             model.inverse = node["inverse"]
 
     def _deserialize_bounding_box(self, model, node):
+        """Deserialize the bounding box from the ASDF node and set it on the model.
+    
+        Parameters
+        ----------
+        model : astropy.modeling.Model
+            The model instance to set the bounding box on.
+        node : dict
+            The ASDF node containing the serialized bounding box.
+        """
         if "bounding_box" in node:
-            bounding_box = node["bounding_box"]
-
-            if isinstance(bounding_box, list):
-                model.bounding_box = bounding_box
-            elif callable(bounding_box):
-                model.bounding_box = bounding_box(model)
-            else:
-                msg = f"Cannot form bounding_box from: {bounding_box}"
-                raise TypeError(msg)
+            model.bounding_box = node["bounding_box"]
 
 
 class SimpleTransformConverter(TransformConverterBase):
