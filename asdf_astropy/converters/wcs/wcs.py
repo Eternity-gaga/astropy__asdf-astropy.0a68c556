@@ -32,6 +32,28 @@ class WCSConverter(Converter):
         return wcs
 
     def to_yaml_tree(self, wcs, tag, ctx):
-        hdulist = wcs.to_fits(relax=True)
-        attrs = {a: getattr(wcs, a) for a in _WCS_ATTRS if hasattr(wcs, a)}
-        return {"hdulist": hdulist, "attrs": attrs}
+        """Convert a WCS object to a YAML-serializable tree structure."""
+        from astropy.io.fits import Header, HDUList, PrimaryHDU
+    
+        # Create a new header from the WCS
+        header = Header()
+        wcs.to_header(header)
+    
+        # Create an HDUList with the header
+        hdulist = HDUList([PrimaryHDU(header=header)])
+    
+        # Extract the special attributes
+        attrs = {}
+        for attr in _WCS_ATTRS:
+            if hasattr(wcs, attr):
+                attrs[attr] = getattr(wcs, attr)
+    
+        # Store the remaining WCS attributes
+        for key, value in wcs.__dict__.items():
+            if key not in _WCS_ATTRS and not key.startswith('_'):
+                attrs[key] = value
+    
+        return {
+            "hdulist": hdulist,
+            "attrs": attrs
+        }
