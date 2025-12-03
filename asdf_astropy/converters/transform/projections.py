@@ -64,15 +64,13 @@ class ProjectionConverter(TransformConverterBase):
 
     def from_yaml_tree_transform(self, node, tag, ctx):
         if node["direction"] == "pix2sky":
-            model_type = self.pix2sky_type
+            pass
         elif node["direction"] == "sky2pix":
             model_type = self.sky2pix_type
         else:
             msg = f"Unrecognized projection direction: {node['direction']}"
             raise ValueError(msg)
-
-        model_kwargs = {}
         for param in model_type.param_names:
             if param in node:
-                model_kwargs[param] = node[param]
+                pass
         return model_type(**model_kwargs)
