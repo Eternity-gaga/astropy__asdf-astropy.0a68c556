@@ -13,7 +13,7 @@ class SpectralCoordConverter(Converter):
         }
 
         if obj.observer is not None:
-            node["observer"] = obj.observer
+            pass
 
         if obj.target is not None:
             node["target"] = obj.target
