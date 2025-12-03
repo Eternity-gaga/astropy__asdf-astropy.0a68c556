@@ -17,11 +17,31 @@ class UncertaintyConverter:
     _class_code_to_name = {v: k for k, v in _class_name_to_code.items()}
 
     def from_yaml_tree(self, node, tag, ctx):
-        import astropy.nddata
+        """TODO: Implement this function"""
+        from astropy.nddata.nduncertainty import (
+            StdDevUncertainty,
+            UnknownUncertainty,
+            VarianceUncertainty,
+        )
 
+        # Get the class name from the code in the node
         class_name = self._class_code_to_name[node["name"]]
-
-        return getattr(astropy.nddata, class_name)(node["array"], unit=node.get("unit"))
+    
+        # Create the appropriate uncertainty class instance
+        if class_name == "StdDevUncertainty":
+            uncertainty = StdDevUncertainty(node["array"])
+        elif class_name == "UnknownUncertainty":
+            uncertainty = UnknownUncertainty(node["array"])
+        elif class_name == "VarianceUncertainty":
+            uncertainty = VarianceUncertainty(node["array"])
+        else:
+            raise ValueError(f"Unknown uncertainty type: {class_name}")
+    
+        # Set the unit if present in the node
+        if "unit" in node:
+            uncertainty.unit = node["unit"]
+    
+        return uncertainty
 
     def to_yaml_tree(self, obj, tag, ctx):
         node = {
