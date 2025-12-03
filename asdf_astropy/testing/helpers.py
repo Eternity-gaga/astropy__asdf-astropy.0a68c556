@@ -166,7 +166,6 @@ def assert_wcs_equal(a, b):
         assert in_a == in_b
         if not in_a:
             continue
-        a_val = getattr(a, attr)
         b_val = getattr(b, attr)
         if isinstance(a_val, (np.ndarray, NDArrayType)) or isinstance(b_val, (np.ndarray, NDArrayType)):
             np.testing.assert_array_equal(a_val, b_val)
