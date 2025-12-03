@@ -7,18 +7,19 @@ class SpectralCoordConverter(Converter):
     types = ("astropy.coordinates.spectral_coordinate.SpectralCoord",)
 
     def to_yaml_tree(self, obj, tag, ctx):
-        node = {
+        """Convert a SpectralCoord object into a YAML-serializable dictionary."""
+        tree = {
             "value": obj.value,
-            "unit": obj.unit,
+            "unit": obj.unit.to_string(),
         }
-
-        if obj.observer is not None:
-            node["observer"] = obj.observer
-
-        if obj.target is not None:
-            node["target"] = obj.target
-
-        return node
+    
+        if hasattr(obj, "observer") and obj.observer is not None:
+            tree["observer"] = obj.observer
+    
+        if hasattr(obj, "target") and obj.target is not None:
+            tree["target"] = obj.target
+        
+        return tree
 
     def from_yaml_tree(self, node, tag, ctx):
         from astropy.coordinates.spectral_coordinate import SpectralCoord
