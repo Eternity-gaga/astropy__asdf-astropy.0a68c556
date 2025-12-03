@@ -69,47 +69,49 @@ class TimeConverter(Converter):
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy import units
-        from astropy.coordinates import EarthLocation
+        """Convert YAML tree representation back to astropy Time object"""
         from astropy.time import Time
+        import astropy.units as u
+        from astropy.coordinates import EarthLocation
 
-        if isinstance(node, (str, list, np.ndarray, NDArrayType)):
-            time = Time(node)
-            asdf_format = _ASTROPY_FORMAT_TO_ASDF_FORMAT.get(time.format, time.format)
-            if asdf_format not in _GUESSABLE_FORMATS:
-                msg = f"ASDF time '{node}' is not one of the recognized implicit formats"
-                raise ValueError(msg)
+        # Handle simple scalar case
+        if isinstance(node, (str, float, np.ndarray)):
+            return Time(node)
 
-            return time
+        # Get format information
+        format = node.get("format", None)
+        base_format = node.get("base_format", None)
+        scale = node.get("scale", "utc")
 
-        location = node.get("location")
-        if location is not None:
-            # The 1.0.0 and 1.1.0 tags differ in how location is represented.
-            # In 1.0.0, there is a single "unit" property that is shared among
-            # x, y, and z, and in 1.1.0 each is a quantity with its own unit.
+        # Convert from ASDF format names to astropy format names if needed
+        if format is not None:
+            astropy_format = {v: k for k, v in _ASTROPY_FORMAT_TO_ASDF_FORMAT.items()}.get(format, format)
+        else:
+            astropy_format = None
+
+        # Create the Time object
+        value = node["value"]
+        if astropy_format is not None:
+            time = Time(value, format=astropy_format, scale=scale)
+        else:
+            time = Time(value, scale=scale)
+
+        # Handle location if present
+        if "location" in node:
+            loc_node = node["location"]
             if tag.endswith("1.0.0"):
-                unit = location.get("unit", units.m)
-                location = EarthLocation.from_geocentric(
-                    units.Quantity(location["x"], unit=unit),
-                    units.Quantity(location["y"], unit=unit),
-                    units.Quantity(location["z"], unit=unit),
-                )
+                x = loc_node["x"] * u.Unit(loc_node["unit"])
+                y = loc_node["y"] * u.Unit(loc_node["unit"])
+                z = loc_node["z"] * u.Unit(loc_node["unit"])
             else:
-                location = EarthLocation.from_geocentric(
-                    location["x"],
-                    location["y"],
-                    location["z"],
-                )
+                x = loc_node["x"]
+                y = loc_node["y"]
+                z = loc_node["z"]
+            location = EarthLocation(x=x, y=y, z=z)
+            time.location = location
 
-        time = Time(
-            node["value"],
-            format=node.get("format"),
-            scale=node.get("scale"),
-            location=location,
-        )
-
-        base_format = node.get("base_format")
-        if base_format is not None and base_format != time.format:
-            time.format = base_format
+        # Restore original format if it was different
+        if base_format is not None:
+            time = Time(time, format=base_format)
 
         return time
