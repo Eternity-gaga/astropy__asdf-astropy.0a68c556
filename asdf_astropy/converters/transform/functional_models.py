@@ -23,18 +23,6 @@ class ConstantConverter(TransformConverterBase):
     def to_yaml_tree_transform(self, model, tag, ctx):
         from astropy.modeling.functional_models import Const1D, Const2D
 
-        if parse_tag_version(tag) < self._2D_MIN_VERSION:
-            if not isinstance(model, Const1D):
-                msg = f"{tag} does not support models with > 1 dimension"
-                raise TypeError(msg)
-
-            return {"value": parameter_to_value(model.amplitude)}
-
-        if isinstance(model, Const1D):
-            dimension = 1
-        elif isinstance(model, Const2D):
-            dimension = 2
-
         return {"value": parameter_to_value(model.amplitude), "dimensions": dimension}
 
     def from_yaml_tree_transform(self, node, tag, ctx):
