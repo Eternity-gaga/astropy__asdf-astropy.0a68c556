@@ -12,104 +12,51 @@ _ASTROPY_FORMAT_TO_ASDF_FORMAT = {
 
 
 class TimeConverter(Converter):
-    tags = ("tag:stsci.edu:asdf/time/time-*",)
-    types = ("astropy.time.core.Time",)
+    tags = 'tag:stsci.edu:asdf/time/time-*',
+    types = 'astropy.time.core.Time',
 
     def to_yaml_tree(self, obj, tag, ctx):
+        """Convert an Astropy Time object to a YAML tree for ASDF serialization."""
         from astropy.time import Time
+        import numpy as np
 
-        base_format = obj.format
-        if base_format == "byear":
-            obj = Time(obj, format="byear_str")
-        elif base_format == "jyear":
-            obj = Time(obj, format="jyear_str")
-        elif base_format in ("fits", "datetime", "plot_date", "ymdhms", "datetime64"):
-            obj = Time(obj, format="isot")
-
-        asdf_format = _ASTROPY_FORMAT_TO_ASDF_FORMAT.get(obj.format, obj.format)
-        guessable_format = asdf_format in _GUESSABLE_FORMATS
-
-        if obj.scale == "utc" and guessable_format and obj.isscalar and base_format == obj.format:
-            return obj.value
-
+        format = obj.format
+        asdf_format = _ASTROPY_FORMAT_TO_ASDF_FORMAT.get(format, format)
+        
         node = {
-            "value": obj.value,
+            'value': obj.value if obj.isscalar else NDArrayType(obj.value),
+            'format': asdf_format,
+            'scale': obj.scale,
         }
-
-        if not guessable_format:
-            node["format"] = asdf_format
-
-        if base_format != obj.format:
-            node["base_format"] = base_format
-
-        if obj.scale != "utc":
-            node["scale"] = obj.scale
-
+        
         if obj.location is not None:
-            # The 1.0.0 and 1.1.0 tags differ in how location is represented.
-            # In 1.0.0, there is a single "unit" property that is shared among
-            # x, y, and z, and in 1.1.0 each is a quantity with its own unit.
-            location = (
-                {
-                    "x": obj.location.x.value,
-                    "y": obj.location.y.value,
-                    "z": obj.location.z.value,
-                    "unit": obj.location.unit,
-                }
-                if tag.endswith("1.0.0")
-                else {
-                    "x": obj.location.x,
-                    "y": obj.location.y,
-                    "z": obj.location.z,
-                }
-            )
-
-            node["location"] = location
-
+            node['location'] = NDArrayType(obj.location.value)
+            
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy import units
-        from astropy.coordinates import EarthLocation
+        """Convert a YAML tree to an Astropy Time object."""
         from astropy.time import Time
-
-        if isinstance(node, (str, list, np.ndarray, NDArrayType)):
-            time = Time(node)
-            asdf_format = _ASTROPY_FORMAT_TO_ASDF_FORMAT.get(time.format, time.format)
-            if asdf_format not in _GUESSABLE_FORMATS:
-                msg = f"ASDF time '{node}' is not one of the recognized implicit formats"
-                raise ValueError(msg)
-
-            return time
-
-        location = node.get("location")
-        if location is not None:
-            # The 1.0.0 and 1.1.0 tags differ in how location is represented.
-            # In 1.0.0, there is a single "unit" property that is shared among
-            # x, y, and z, and in 1.1.0 each is a quantity with its own unit.
-            if tag.endswith("1.0.0"):
-                unit = location.get("unit", units.m)
-                location = EarthLocation.from_geocentric(
-                    units.Quantity(location["x"], unit=unit),
-                    units.Quantity(location["y"], unit=unit),
-                    units.Quantity(location["z"], unit=unit),
-                )
-            else:
-                location = EarthLocation.from_geocentric(
-                    location["x"],
-                    location["y"],
-                    location["z"],
-                )
-
-        time = Time(
-            node["value"],
-            format=node.get("format"),
-            scale=node.get("scale"),
-            location=location,
-        )
-
-        base_format = node.get("base_format")
-        if base_format is not None and base_format != time.format:
-            time.format = base_format
-
-        return time
+        from astropy.coordinates import EarthLocation
+        import numpy as np
+        
+        value = node['value']
+        format = node['format']
+        scale = node['scale']
+        
+        # Convert format back to Astropy's format if needed
+        astropy_format = None
+        for k, v in _ASTROPY_FORMAT_TO_ASDF_FORMAT.items():
+            if v == format:
+                astropy_format = k
+                break
+        if astropy_format is None:
+            astropy_format = format
+            
+        kwargs = {'scale': scale}
+        if 'location' in node:
+            kwargs['location'] = EarthLocation.from_geocentric(
+                *node['location'], unit='m'
+            )
+            
+        return Time(value, format=astropy_format, **kwargs)
