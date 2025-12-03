@@ -98,9 +98,12 @@ def assert_time_delta_equal(a, b):
     """
     Assert time delta objects are equal
     """
-    np.testing.assert_array_equal(a.jd, b.jd)
-    np.testing.assert_array_equal(a.jd2, b.jd2)
-    np.testing.assert_array_equal(a.sec, b.sec)
+    __tracebackhide__ = True
+
+    assert type(a) is type(b)
+    np.testing.assert_array_equal(a.value, b.value)
+    assert a.unit == b.unit
+    assert a.format == b.format
 
 
 def assert_hdu_list_equal(a, b):
