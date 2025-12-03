@@ -12,10 +12,6 @@ class EquivalencyConverter(Converter):
         ]
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.cosmology.units import with_H0
-        from astropy.units import equivalencies
-
-        components = []
         for equivalency_node in node:
             name = equivalency_node["name"]
             equivalency_method = with_H0 if name == "with_H0" else getattr(equivalencies, name)
@@ -26,9 +22,13 @@ class EquivalencyConverter(Converter):
                 del kwargs["factor"]
             components.append(equivalency_method(**kwargs))
 
+        components = []
+        from astropy.cosmology.units import with_H0
+
         # The Equivalency class is a UserList that overrides __add__ to
         # provide special behavior when combined with another Equivalency.
         # We're using sum here to add each subsequent Equivalency to the
         # first so we end up with a single correctly combined Equivalency
         # object at the end.
         return sum(components[1:], components[0])
+        from astropy.units import equivalencies
