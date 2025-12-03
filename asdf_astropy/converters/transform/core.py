@@ -203,6 +203,7 @@ class SimpleTransformConverter(TransformConverterBase):
     """
 
     def __init__(self, tags, model_type_name):
+        """TODO: Implement this function"""
         self._tags = tags
         self._model_type_name = model_type_name
         self._model_type = None
