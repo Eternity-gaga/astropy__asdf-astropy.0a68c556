@@ -7,9 +7,6 @@ def _card_to_node(card):
 
     value = "" if isinstance(card.value, Undefined) else card.value
 
-    if card.comment:
-        return [card.keyword, value, card.comment]
-
     if value:
         return [card.keyword, value]
 
