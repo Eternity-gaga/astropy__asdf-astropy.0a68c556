@@ -38,36 +38,55 @@ class ModelBoundingBoxConverter(Converter):
 
 
 class CompoundBoundingBoxConverter(Converter):
-    tags = ("tag:stsci.edu:asdf/transform/property/compound_bounding_box-*",)
-    types = ("astropy.modeling.bounding_box.CompoundBoundingBox",)
+    tags = 'tag:stsci.edu:asdf/transform/property/compound_bounding_box-*',
+    types = 'astropy.modeling.bounding_box.CompoundBoundingBox',
 
     def to_yaml_tree(self, cbbox, tag, ctx):
-        node = {
-            "selector_args": [{"argument": sa.name(cbbox._model), "ignore": sa.ignore} for sa in cbbox.selector_args],
-            "cbbox": [{"key": list(key), "bbox": bbox} for key, bbox in cbbox.bounding_boxes.items()],
-            "order": cbbox.order,
+        """Convert CompoundBoundingBox to YAML tree."""
+        return {
+            "selector_args": {
+                "ignore": list(cbbox.selector_args.ignore),
+                "order": cbbox.selector_args.order,
+            },
+            "ignore": list(cbbox.ignored),
+            "bounding_boxes": [
+                {
+                    "intervals": {_input: list(interval) for _input, interval in bbox.named_intervals.items()},
+                    "ignore": list(bbox.ignored_inputs),
+                    "order": bbox.order,
+                }
+                for bbox in cbbox.bounding_boxes
+            ],
         }
 
-        node["ignore"] = cbbox.ignored_inputs
-
-        return node
-
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.modeling.bounding_box import CompoundBoundingBox
+        """Convert YAML tree to CompoundBoundingBox."""
+        from astropy.modeling.bounding_box import (
+            CompoundBoundingBox,
+            ModelBoundingBox,
+            SelectorBoundingBoxArgs,
+        )
 
-        selector_args = tuple((selector["argument"], selector["ignore"]) for selector in node["selector_args"])
-        bboxes = {tuple(bbox["key"]): bbox["bbox"] for bbox in node["cbbox"]}
+        selector_args = SelectorBoundingBoxArgs(
+            ignore=node["selector_args"]["ignore"],
+            order=node["selector_args"].get("order", "C"),
+        )
 
-        ignored = node["ignore"] if "ignore" in node else []
+        ignored = node.get("ignore", [])
 
-        order = node["order"] if "order" in node else "C"
+        def create_bounding_box(model, bbox_node):
+            intervals = {_input: tuple(interval) for _input, interval in bbox_node["intervals"].items()}
+            ignored_inputs = bbox_node.get("ignore", [])
+            order = bbox_node.get("order", "C")
+            return ModelBoundingBox(intervals, model, ignored=ignored_inputs, order=order)
 
-        def create_bounding_box(model):
-            cbbox = CompoundBoundingBox({}, model, selector_args, ignored=ignored, order=order)
+        def create_compound_bounding_box(model):
+            bounding_boxes = [create_bounding_box(model, bbox_node) for bbox_node in node["bounding_boxes"]]
+            return CompoundBoundingBox(
+                bounding_boxes,
+                model,
+                selector_args=selector_args,
+                ignored=ignored,
+            )
 
-            for key, bb in bboxes.items():
-                cbbox[key] = bb(model, cbbox)
-
-            return cbbox
-
-        return create_bounding_box
+        return create_compound_bounding_box
