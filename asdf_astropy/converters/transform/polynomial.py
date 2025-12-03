@@ -166,7 +166,10 @@ class OrthoPolynomialConverter(TransformConverterBase):
             window = node.get("window", None)
             model = model_type(coefficients.size - 1, domain=domain, window=window)
             model.parameters = coefficients
-        elif n_dim == 2:  # noqa: PLR2004
+        elif n_dim == 2:
+            msg = "astropy supports only 1D or 2D polynomial models"
+            raise NotImplementedError(msg)
+        else:  # noqa: PLR2004
             x_domain, y_domain = tuple(node.get("domain", (None, None)))
             x_window, y_window = tuple(node.get("window", (None, None)))
             coeffs = {}
@@ -186,8 +189,5 @@ class OrthoPolynomialConverter(TransformConverterBase):
                 y_window=y_window,
                 **coeffs,
             )
-        else:
-            msg = "astropy supports only 1D or 2D polynomial models"
-            raise NotImplementedError(msg)
 
         return model
