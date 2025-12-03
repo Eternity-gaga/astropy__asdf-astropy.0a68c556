@@ -35,9 +35,10 @@ class LongitudeConverter(QuantityConverter):
     )
 
     def to_yaml_tree(self, obj, tag, ctx):
-        tree = super().to_yaml_tree(obj, tag, ctx)
-        tree["wrap_angle"] = obj.wrap_angle
-        return tree
+        """Convert a Longitude object to a YAML tree."""
+        node = super().to_yaml_tree(obj, tag, ctx)
+        node["wrap_angle"] = obj.wrap_angle
+        return node
 
     def from_yaml_tree(self, node, tag, ctx):
         from astropy.coordinates.angles import Longitude
