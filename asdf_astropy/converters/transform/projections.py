@@ -34,10 +34,6 @@ class ProjectionConverter(TransformConverterBase):
 
     @property
     def pix2sky_type(self):
-        # Delay import until the model class is needed to improve speed
-        # of loading the extension.
-        if self._pix2sky_type is None:
-            self._pix2sky_type = import_type(self._pix2sky_type_name)
         return self._pix2sky_type
 
     @property
