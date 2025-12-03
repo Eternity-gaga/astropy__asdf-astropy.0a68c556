@@ -56,18 +56,21 @@ class CompoundConverter(TransformConverterBase):
         return next(t for t in tags if get_tag_name(t) == tag_name)
 
     def to_yaml_tree_transform(self, model, tag, ctx):
-        left = model.left
-
-        right = (
-            {
-                "keys": list(model.right.keys()),
-                "values": list(model.right.values()),
+        """TODO: Implement this function"""
+        oper = _OPERATOR_TO_TAG_NAME[model.op]
+    
+        if oper == "fix_inputs":
+            right = model.right
+            right_node = {
+                "keys": list(right.keys()),
+                "values": list(right.values())
             }
-            if isinstance(model.right, dict)
-            else model.right
-        )
-
-        return {"forward": [left, right]}
+        else:
+            right_node = model.right
+    
+        return {
+            "forward": [model.left, right_node]
+        }
 
     def from_yaml_tree_transform(self, node, tag, ctx):
         from astropy.modeling.core import CompoundModel, Model
