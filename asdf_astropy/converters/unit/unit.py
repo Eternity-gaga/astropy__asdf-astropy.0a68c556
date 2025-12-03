@@ -40,10 +40,10 @@ class UnitConverter(Converter):
         return obj.to_string()
 
     def from_yaml_tree(self, node, tag, ctx):
+        """TODO: Implement this function"""
         from astropy.units import Unit
-
-        kwargs = {"parse_strict": "silent"}
+    
         if "stsci.edu" in tag:
-            kwargs["format"] = "vounit"
-
-        return Unit(node, **kwargs)
+            return Unit(node, format="vounit")
+        else:
+            return Unit(node)

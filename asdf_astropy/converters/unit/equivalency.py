@@ -12,23 +12,14 @@ class EquivalencyConverter(Converter):
         ]
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.cosmology.units import with_H0
-        from astropy.units import equivalencies
-
-        components = []
-        for equivalency_node in node:
-            name = equivalency_node["name"]
-            equivalency_method = with_H0 if name == "with_H0" else getattr(equivalencies, name)
-
-            kwargs = dict(zip(equivalency_node["kwargs_names"], equivalency_node["kwargs_values"]))
-            # astropy 7.0 deprecated factor, if it's None, don't provide it to spectral_density
-            if "factor" in kwargs and name == "spectral_density" and kwargs["factor"] is None:
-                del kwargs["factor"]
-            components.append(equivalency_method(**kwargs))
-
-        # The Equivalency class is a UserList that overrides __add__ to
-        # provide special behavior when combined with another Equivalency.
-        # We're using sum here to add each subsequent Equivalency to the
-        # first so we end up with a single correctly combined Equivalency
-        # object at the end.
-        return sum(components[1:], components[0])
+        """Convert YAML tree back into an Astropy Equivalency object."""
+        from astropy import units as u
+    
+        equivalencies = []
+        for item in node:
+            name = item['name']
+            kwargs = dict(zip(item['kwargs_names'], item['kwargs_values']))
+            equiv_func = getattr(u.equivalencies, name)
+            equivalencies.append(equiv_func(**kwargs))
+    
+        return equivalencies[0] if len(equivalencies) == 1 else equivalencies
