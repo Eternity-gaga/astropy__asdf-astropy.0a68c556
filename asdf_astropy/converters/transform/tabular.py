@@ -15,14 +15,21 @@ class TabularConverter(TransformConverterBase):
     )
 
     def to_yaml_tree_transform(self, model, tag, ctx):
-        node = {}
+        """Convert a tabular model to a YAML-serializable tree structure."""
+        node = {
+            "lookup_table": model.lookup_table,
+            "method": model.method,
+            "bounds_error": model.bounds_error,
+        }
+    
         if model.fill_value is not None:
             node["fill_value"] = model.fill_value
-        node["lookup_table"] = model.lookup_table
-        node["points"] = list(model.points)
-        node["method"] = str(model.method)
-        node["bounds_error"] = model.bounds_error
-
+    
+        if model.lookup_table.ndim == 1:
+            node["points"] = [model.points[0]]
+        else:  # 2D case
+            node["points"] = list(model.points)
+    
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
