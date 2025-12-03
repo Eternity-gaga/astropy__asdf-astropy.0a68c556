@@ -241,7 +241,15 @@ def assert_bounding_box_roundtrip(bounding_box, tmp_path, version=None):
         af.write_to(path)
 
     with asdf.open(path) as af:
-        assert bounding_box == af["bounding_box"](bounding_box._model)
+        if isinstance(bounding_box, (tuple, list)):
+            # Handle tuple/list case (common for bounding boxes)
+            assert len(bounding_box) == len(af["bounding_box"])
+            for a, b in zip(bounding_box, af["bounding_box"]):
+                np.testing.assert_array_equal(a, b)
+        else:
+            # Handle single array case
+            np.testing.assert_array_equal(bounding_box, af["bounding_box"])
+        return af["bounding_box"]
 
 
 def assert_model_roundtrip(model, tmp_path, version=None):

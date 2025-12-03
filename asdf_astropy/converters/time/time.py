@@ -16,55 +16,37 @@ class TimeConverter(Converter):
     types = ("astropy.time.core.Time",)
 
     def to_yaml_tree(self, obj, tag, ctx):
-        from astropy.time import Time
-
-        base_format = obj.format
-        if base_format == "byear":
-            obj = Time(obj, format="byear_str")
-        elif base_format == "jyear":
-            obj = Time(obj, format="jyear_str")
-        elif base_format in ("fits", "datetime", "plot_date", "ymdhms", "datetime64"):
-            obj = Time(obj, format="isot")
-
-        asdf_format = _ASTROPY_FORMAT_TO_ASDF_FORMAT.get(obj.format, obj.format)
-        guessable_format = asdf_format in _GUESSABLE_FORMATS
-
-        if obj.scale == "utc" and guessable_format and obj.isscalar and base_format == obj.format:
-            return obj.value
-
+        """Convert an astropy Time object to a YAML tree."""
         node = {
             "value": obj.value,
         }
 
-        if not guessable_format:
-            node["format"] = asdf_format
+        if obj.format is not None:
+            node["format"] = obj.format
 
-        if base_format != obj.format:
-            node["base_format"] = base_format
-
-        if obj.scale != "utc":
+        if obj.scale is not None:
             node["scale"] = obj.scale
 
         if obj.location is not None:
-            # The 1.0.0 and 1.1.0 tags differ in how location is represented.
-            # In 1.0.0, there is a single "unit" property that is shared among
-            # x, y, and z, and in 1.1.0 each is a quantity with its own unit.
-            location = (
-                {
+            if tag.endswith("1.0.0"):
+                # For 1.0.0 tag, use shared unit
+                node["location"] = {
                     "x": obj.location.x.value,
                     "y": obj.location.y.value,
                     "z": obj.location.z.value,
-                    "unit": obj.location.unit,
+                    "unit": obj.location.x.unit,
                 }
-                if tag.endswith("1.0.0")
-                else {
+            else:
+                # For newer tags, store each component as a quantity
+                node["location"] = {
                     "x": obj.location.x,
                     "y": obj.location.y,
                     "z": obj.location.z,
                 }
-            )
 
-            node["location"] = location
+        # Store base_format if different from current format
+        if hasattr(obj, '_base_format') and obj._base_format != obj.format:
+            node["base_format"] = obj._base_format
 
         return node
 
