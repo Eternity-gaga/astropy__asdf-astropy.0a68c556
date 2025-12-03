@@ -80,9 +80,6 @@ def write_table(table, filename, data_key=None, make_tree=None, **kwargs):
 
     tree = make_tree(table) if make_tree else {data_key or "data": table}
 
-    with asdf.AsdfFile(tree) as af:
-        af.write_to(filename, **kwargs)
-
 
 def asdf_identify(origin, filepath, fileobj, *args, **kwargs):
     return filepath is not None and filepath.endswith(".asdf")
