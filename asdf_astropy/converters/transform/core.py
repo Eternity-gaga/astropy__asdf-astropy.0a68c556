@@ -180,9 +180,9 @@ class TransformConverterBase(Converter):
             bounding_box = node["bounding_box"]
 
             if isinstance(bounding_box, list):
-                model.bounding_box = bounding_box
+                pass
             elif callable(bounding_box):
-                model.bounding_box = bounding_box(model)
+                pass
             else:
                 msg = f"Cannot form bounding_box from: {bounding_box}"
                 raise TypeError(msg)
