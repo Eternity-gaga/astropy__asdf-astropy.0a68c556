@@ -6,6 +6,7 @@ class SkyCoordConverter(Converter):
     types = ("astropy.coordinates.sky_coordinate.SkyCoord",)
 
     def to_yaml_tree(self, obj, tag, ctx):
+        """TODO: Implement this function"""
         return obj.info._represent_as_dict()
 
     def from_yaml_tree(self, node, tag, ctx):
