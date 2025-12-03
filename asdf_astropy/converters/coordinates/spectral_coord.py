@@ -15,9 +15,6 @@ class SpectralCoordConverter(Converter):
         if obj.observer is not None:
             node["observer"] = obj.observer
 
-        if obj.target is not None:
-            node["target"] = obj.target
-
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
