@@ -45,7 +45,6 @@ def assert_frame_equal(a, b):
     """
     Assert frame objects are equal.
     """
-    __tracebackhide__ = True
 
     assert type(a) is type(b)
 
