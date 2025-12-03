@@ -25,12 +25,7 @@ class Rotate3DConverter(TransformConverterBase):
                 "direction": "native2celestial",
             }
         elif isinstance(model, rotations.RotateCelestial2Native):
-            node = {
-                "phi": parameter_to_value(model.lon),
-                "theta": parameter_to_value(model.lat),
-                "psi": parameter_to_value(model.lon_pole),
-                "direction": "celestial2native",
-            }
+            pass
         else:
             node = {
                 "phi": parameter_to_value(model.phi),
