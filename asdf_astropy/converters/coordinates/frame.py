@@ -46,7 +46,6 @@ class FrameConverter(Converter):
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
-        data = node.get("data", None)
         if data is not None:
             return self.frame_type(node["data"], **node["frame_attributes"])
 
