@@ -54,16 +54,20 @@ class MathFunctionsConverter(TransformConverterBase):
     ASDF support for serializing the math functions models,
     each of which corresponds to a numpy ufunc.
     """
-
-    tags = ("tag:stsci.edu:asdf/transform/math_functions-*",)
-    types = tuple("astropy.modeling.math_functions." + m for m in _MODEL_NAMES)
+    tags = 'tag:stsci.edu:asdf/transform/math_functions-*',
+    types = tuple('astropy.modeling.math_functions.' + m for m in _MODEL_NAMES)
 
     def to_yaml_tree_transform(self, model, tag, ctx):
-        return {"func_name": model.func.__name__}
+        """Convert the math function model to a YAML tree."""
+        # For these simple math functions, we just need to store the class name
+        # as they typically don't have any parameters beyond their inputs
+        return {'name': model.__class__.__name__}
 
     def from_yaml_tree_transform(self, node, tag, ctx):
+        """Convert the YAML tree back to a math function model."""
         from astropy.modeling import math_functions
-
-        klass_name = math_functions._make_class_name(node["func_name"])
-        klass = getattr(math_functions, klass_name)
-        return klass()
+        
+        # Get the model class from math_functions module using the stored name
+        model_class = getattr(math_functions, node['name'])
+        # Create and return an instance of the model
+        return model_class()
