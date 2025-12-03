@@ -34,10 +34,8 @@ def assert_sky_coord_equal(a, b):
     """
     __tracebackhide__ = True
 
-    assert a.is_equivalent_frame(b)
-    assert a.representation_type is b.representation_type
-    assert a.shape == b.shape
-
+    assert type(a) is type(b)
+    assert_frame_equal(a.frame, b.frame)
     assert_representation_equal(a.data, b.data)
 
 
