@@ -3,7 +3,7 @@ from asdf.extension import Converter
 from asdf_astropy.converters.utils import import_type
 
 
-class FrameConverter(Converter):
+class FrameConverter():
     def __init__(self, tags, frame_type_name):
         self._frame_type_name = frame_type_name
         self._frame_type = None
