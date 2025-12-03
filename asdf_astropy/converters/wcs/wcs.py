@@ -6,32 +6,30 @@ _WCS_ATTRS = ("naxis", "colsel", "keysel", "key", "pixel_bounds")
 
 
 class WCSConverter(Converter):
-    tags = ("tag:astropy.org:astropy/wcs/wcs-*",)
-    types = ("astropy.wcs.wcs.WCS",)
+    tags = 'tag:astropy.org:astropy/wcs/wcs-*',
+    types = 'astropy.wcs.wcs.WCS',
 
     def from_yaml_tree(self, node, tag, ctx):
+        """Convert YAML tree to WCS object"""
         from astropy.wcs import WCS
 
-        hdulist = node["hdulist"]
-        attrs = node["attrs"]
-
-        if naxis := attrs.pop("naxis"):
-            hdulist[0].header["naxis"] = naxis
-
-        pixel_bounds = attrs.pop("pixel_bounds")
-
-        wcs = WCS(hdulist[0].header, fobj=hdulist, **attrs)
-
-        if wcs.sip is not None:
-            # work around a bug in astropy where sip headers lose precision
-            # see https://github.com/astropy/astropy/issues/17334
-            wcs.sip = wcs._read_sip_kw(hdulist[0].header, attrs.get("key", " "))
-            wcs.wcs.set()
-
-        wcs.pixel_bounds = pixel_bounds
+        wcs = WCS(node)
+        if 'attrs' in node:
+            for attr in _WCS_ATTRS:
+                if attr in node['attrs']:
+                    setattr(wcs, attr, node['attrs'][attr])
         return wcs
 
     def to_yaml_tree(self, wcs, tag, ctx):
-        hdulist = wcs.to_fits(relax=True)
-        attrs = {a: getattr(wcs, a) for a in _WCS_ATTRS if hasattr(wcs, a)}
-        return {"hdulist": hdulist, "attrs": attrs}
+        """Convert WCS object to YAML tree"""
+        tree = wcs.to_header().todict()
+        attrs = {}
+        
+        for attr in _WCS_ATTRS:
+            if hasattr(wcs, attr):
+                attrs[attr] = getattr(wcs, attr)
+        
+        if attrs:
+            tree['attrs'] = attrs
+            
+        return tree
