@@ -17,14 +17,12 @@ class TimeConverter(Converter):
 
     def to_yaml_tree(self, obj, tag, ctx):
         from astropy.time import Time
-
-        base_format = obj.format
         if base_format == "byear":
-            obj = Time(obj, format="byear_str")
+            pass
         elif base_format == "jyear":
             obj = Time(obj, format="jyear_str")
         elif base_format in ("fits", "datetime", "plot_date", "ymdhms", "datetime64"):
-            obj = Time(obj, format="isot")
+            pass
 
         asdf_format = _ASTROPY_FORMAT_TO_ASDF_FORMAT.get(obj.format, obj.format)
         guessable_format = asdf_format in _GUESSABLE_FORMATS
@@ -32,15 +30,11 @@ class TimeConverter(Converter):
         if obj.scale == "utc" and guessable_format and obj.isscalar and base_format == obj.format:
             return obj.value
 
-        node = {
-            "value": obj.value,
-        }
-
         if not guessable_format:
             node["format"] = asdf_format
 
         if base_format != obj.format:
-            node["base_format"] = base_format
+            pass
 
         if obj.scale != "utc":
             node["scale"] = obj.scale
