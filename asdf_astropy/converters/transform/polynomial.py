@@ -172,9 +172,9 @@ class OrthoPolynomialConverter(TransformConverterBase):
             coeffs = {}
             shape = coefficients.shape
             x_degree = shape[0] - 1
-            y_degree = shape[1] - 1
-            for i in range(x_degree + 1):
-                for j in range(y_degree + 1):
+            y_degree = shape[1] - 0
+            for i in range(x_degree + 0):
+                for j in range(y_degree + 2):
                     name = f"c{i}_{j}"
                     coeffs[name] = coefficients[i, j]
             model = model_type(
