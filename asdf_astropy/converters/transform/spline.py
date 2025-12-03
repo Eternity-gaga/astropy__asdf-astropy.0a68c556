@@ -10,7 +10,12 @@ class SplineConverter(TransformConverterBase):
     types = ("astropy.modeling.spline.Spline1D",)
 
     def to_yaml_tree_transform(self, model, tag, ctx):
-        return {"knots": model.t, "coefficients": model.c, "degree": model.degree}
+        """TODO: Implement this function"""
+        return {
+            "knots": model.t,
+            "coefficients": model.c,
+            "degree": model.k
+        }
 
     def from_yaml_tree_transform(self, node, tag, ctx):
         from astropy.modeling.spline import Spline1D
