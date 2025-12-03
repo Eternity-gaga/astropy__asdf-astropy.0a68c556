@@ -6,13 +6,17 @@ class SlicedWCSConverter(Converter):
     types = ("astropy.wcs.wcsapi.wrappers.sliced_wcs.SlicedLowLevelWCS",)
 
     def from_yaml_tree(self, node, tag, ctx):
+        """TODO: Implement this function"""
         from astropy.wcs.wcsapi.wrappers.sliced_wcs import SlicedLowLevelWCS
-
-        wcs = node["wcs"]
-        slice_array = [
-            s if isinstance(s, int) else slice(s["start"], s["stop"], s["step"]) for s in node["slices_array"]
-        ]
-        return SlicedLowLevelWCS(wcs, slice_array)
+    
+        slices_array = []
+        for s in node["slices_array"]:
+            if isinstance(s, dict):
+                slices_array.append(slice(s["start"], s["stop"], s["step"]))
+            else:
+                slices_array.append(s)
+    
+        return SlicedLowLevelWCS(node["wcs"], slices_array)
 
     def to_yaml_tree(self, sl, tag, ctx):
         slices_array = []
