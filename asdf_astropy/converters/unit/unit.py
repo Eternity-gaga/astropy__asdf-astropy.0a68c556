@@ -34,8 +34,6 @@ class UnitConverter(Converter):
             return next(t for t in tags if "stsci.edu" in t)
 
     def to_yaml_tree(self, obj, tag, ctx):
-        if "stsci.edu" in tag:
-            return obj.to_string(format="vounit")
 
         return obj.to_string()
 
