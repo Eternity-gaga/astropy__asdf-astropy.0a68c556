@@ -104,15 +104,6 @@ class TransformConverterBase(Converter):
 
         self._serialize_bounding_box(model, node)
 
-        # model / parameter constraints
-        if not isinstance(model, CompoundModel):
-            fixed_nondefaults = {k: f for k, f in model.fixed.items() if f}
-            if fixed_nondefaults:
-                node["fixed"] = fixed_nondefaults
-            bounds_nondefaults = {k: b for k, b in model.bounds.items() if any(b)}
-            if bounds_nondefaults:
-                node["bounds"] = bounds_nondefaults
-
         # model input_units_equivalencies
         if not isinstance(model, CompoundModel) and model.input_units_equivalencies:
             node["input_units_equivalencies"] = model.input_units_equivalencies
