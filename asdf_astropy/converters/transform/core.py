@@ -85,6 +85,10 @@ class TransformConverterBase(Converter):
         astropy.modeling.Model
             The resulting model instance.
         """
+        raise NotImplementedError(
+            "TransformConverterBase is an abstract base class. "
+            "Subclasses must implement from_yaml_tree_transform."
+        )
 
     def to_yaml_tree(self, model, tag, ctx):
         from astropy.modeling.core import CompoundModel
