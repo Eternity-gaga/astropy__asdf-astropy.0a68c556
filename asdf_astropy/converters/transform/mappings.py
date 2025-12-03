@@ -7,20 +7,17 @@ class IdentityConverter(TransformConverterBase):
     """
     ASDF support for serializing the Identity model.
     """
-
-    tags = ("tag:stsci.edu:asdf/transform/identity-*",)
-    types = ("astropy.modeling.mappings.Identity",)
+    tags = 'tag:stsci.edu:asdf/transform/identity-*',
+    types = 'astropy.modeling.mappings.Identity',
 
     def to_yaml_tree_transform(self, model, tag, ctx):
-        node = {}
-        if model.n_inputs != 1:
-            node["n_dims"] = model.n_inputs
-        return node
+        """Convert the Identity model to a YAML tree."""
+        return {}
 
     def from_yaml_tree_transform(self, node, tag, ctx):
+        """Convert the YAML tree to an Identity model."""
         from astropy.modeling.mappings import Identity
-
-        return Identity(node.get("n_dims", 1))
+        return Identity()
 
 
 class RemapAxesConverter(TransformConverterBase):
