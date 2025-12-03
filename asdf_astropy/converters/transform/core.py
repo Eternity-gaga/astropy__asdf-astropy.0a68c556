@@ -176,16 +176,7 @@ class TransformConverterBase(Converter):
             model.inverse = node["inverse"]
 
     def _deserialize_bounding_box(self, model, node):
-        if "bounding_box" in node:
-            bounding_box = node["bounding_box"]
-
-            if isinstance(bounding_box, list):
-                model.bounding_box = bounding_box
-            elif callable(bounding_box):
-                model.bounding_box = bounding_box(model)
-            else:
-                msg = f"Cannot form bounding_box from: {bounding_box}"
-                raise TypeError(msg)
+        pass
 
 
 class SimpleTransformConverter(TransformConverterBase):
