@@ -32,7 +32,7 @@ def parameter_to_value(param):
 # This class is used by other packages, e.g., gwcs, to implement
 # converters for custom models.  Keep that in mind when modifying
 # this code.
-class TransformConverterBase(Converter):
+class TransformConverterBase():
     """
     ABC for transform/model converters.  Handles common
     properties after concrete converter sets model-specific
