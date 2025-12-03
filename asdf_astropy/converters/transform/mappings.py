@@ -18,9 +18,10 @@ class IdentityConverter(TransformConverterBase):
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
+        """TODO: Implement this function"""
         from astropy.modeling.mappings import Identity
-
-        return Identity(node.get("n_dims", 1))
+        n_inputs = node.get("n_dims", 1)
+        return Identity(n_inputs)
 
 
 class RemapAxesConverter(TransformConverterBase):

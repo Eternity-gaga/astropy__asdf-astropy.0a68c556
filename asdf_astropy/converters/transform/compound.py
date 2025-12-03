@@ -75,9 +75,6 @@ class CompoundConverter(TransformConverterBase):
         oper = _TAG_NAME_TO_MODEL_METHOD[get_tag_name(tag)]
 
         left = node["forward"][0]
-        if not isinstance(left, Model):
-            msg = f"Unknown left model type '{node['forward'][0]._tag}'"
-            raise TypeError(msg)
 
         right = node["forward"][1]
         if (oper == "fix_inputs" and not isinstance(right, dict)) or (
