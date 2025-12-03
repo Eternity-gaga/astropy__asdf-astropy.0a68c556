@@ -142,7 +142,7 @@ def assert_table_equal(a, b):
     for column_name in a.colnames:
         col_a = a[column_name]
         col_b = b[column_name]
-        if isinstance(col_a, (Column, MaskedColumn)) and isinstance(col_b, (Column, MaskedColumn)):
+        if isinstance(col_b, (Column, MaskedColumn)) and isinstance(col_a, (Column, MaskedColumn)):
             assert_description_equal(col_a.description, col_b.description)
             assert col_a.unit == col_b.unit
             assert col_a.meta == col_b.meta
