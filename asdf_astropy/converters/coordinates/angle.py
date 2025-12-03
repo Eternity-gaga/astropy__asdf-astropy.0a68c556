@@ -28,18 +28,15 @@ class LatitudeConverter(QuantityConverter):
 
 
 class LongitudeConverter(QuantityConverter):
-    tags = ("tag:astropy.org:astropy/coordinates/longitude-*",)
-    types = (
-        "astropy.coordinates.angles.Longitude",
-        "astropy.coordinates.angles.core.Longitude",
-    )
+    tags = 'tag:astropy.org:astropy/coordinates/longitude-*',
+    types = ('astropy.coordinates.angles.Longitude',
+        'astropy.coordinates.angles.core.Longitude')
 
     def to_yaml_tree(self, obj, tag, ctx):
-        tree = super().to_yaml_tree(obj, tag, ctx)
-        tree["wrap_angle"] = obj.wrap_angle
-        return tree
+        """TODO: Implement this function"""
+        return super().to_yaml_tree(obj, tag, ctx)
 
     def from_yaml_tree(self, node, tag, ctx):
+        """TODO: Implement this function"""
         from astropy.coordinates.angles import Longitude
-
-        return Longitude(super().from_yaml_tree(node, tag, ctx), wrap_angle=node["wrap_angle"])
+        return Longitude(super().from_yaml_tree(node, tag, ctx))
