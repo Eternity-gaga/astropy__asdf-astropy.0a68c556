@@ -65,34 +65,37 @@ class AsdfTableConverter(Converter):
 
 
 class AstropyTableConverter(Converter):
-    tags = ("tag:astropy.org:astropy/table/table-*",)
-    types = (
-        "astropy.table.table.Table",
-        "astropy.table.table.QTable",
-    )
+    tags = 'tag:astropy.org:astropy/table/table-*',
+    types = 'astropy.table.table.Table', 'astropy.table.table.QTable'
 
     def to_yaml_tree(self, obj, tag, ctx):
-        from astropy.table import QTable
-
+        """Convert an Astropy Table to a YAML tree."""
         node = {
-            "columns": [obj[name] for name in obj.colnames],
-            "colnames": obj.colnames,
-            "qtable": isinstance(obj, QTable),
+            'columns': [col.info._represent_as_dict() for col in obj.columns.values()],
         }
-
+        
         if obj.meta:
-            node["meta"] = obj.meta
-
+            node['meta'] = obj.meta
+            
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.table import QTable, Table
-
-        table = QTable(meta=node.get("meta")) if node.get("qtable", False) else Table(meta=node.get("meta"))
-
-        for name, column in zip(node["colnames"], node["columns"]):
-            table[name] = column
-
+        """Convert a YAML tree to an Astropy Table."""
+        from astropy.table import Table, QTable
+        
+        # Determine whether to create a Table or QTable based on the tag
+        table_class = QTable if 'qtable' in tag.lower() else Table
+        
+        columns = []
+        for col_node in node['columns']:
+            # Reconstruct each column from its serialized form
+            col = col_node['__class__'](col_node['data'])
+            col.info._construct_from_dict(col_node)
+            columns.append(col)
+            
+        # Create the table with the reconstructed columns
+        table = table_class(columns, meta=node.get('meta'))
+        
         return table
 
 
