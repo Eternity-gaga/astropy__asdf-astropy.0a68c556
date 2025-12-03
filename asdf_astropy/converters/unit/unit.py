@@ -34,10 +34,19 @@ class UnitConverter(Converter):
             return next(t for t in tags if "stsci.edu" in t)
 
     def to_yaml_tree(self, obj, tag, ctx):
-        if "stsci.edu" in tag:
-            return obj.to_string(format="vounit")
-
-        return obj.to_string()
+        """Convert an Astropy unit object to a YAML-serializable string representation."""
+        from astropy.units import UnitsError, UnitsWarning
+    
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", category=UnitsWarning)
+        
+            if "stsci.edu" in tag:
+                try:
+                    return obj.to_string(format="vounit")
+                except (UnitsError, ValueError):
+                    # Fall back to default format if vounit fails
+                    return str(obj)
+            return str(obj)
 
     def from_yaml_tree(self, node, tag, ctx):
         from astropy.units import Unit
