@@ -6,11 +6,16 @@ class ModelBoundingBoxConverter(Converter):
     types = ("astropy.modeling.bounding_box.ModelBoundingBox",)
 
     def to_yaml_tree(self, bbox, tag, ctx):
-        return {
-            "intervals": {_input: list(interval) for _input, interval in bbox.named_intervals.items()},
-            "ignore": list(bbox.ignored_inputs),
+        """Convert a ModelBoundingBox object to a YAML-serializable tree."""
+        node = {
+            "intervals": {_input: list(interval) for _input, interval in bbox.intervals.items()},
             "order": bbox.order,
         }
+    
+        if bbox.ignored:
+            node["ignore"] = bbox.ignored
+        
+        return node
 
     def from_yaml_tree(self, node, tag, ctx):
         from astropy.modeling.bounding_box import ModelBoundingBox, get_index, get_name
