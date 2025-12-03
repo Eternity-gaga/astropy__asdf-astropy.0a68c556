@@ -26,7 +26,7 @@ class PolynomialConverter(TransformConverterBase):
         from astropy.modeling.polynomial import Polynomial1D, Polynomial2D
 
         if isinstance(model, Polynomial1D):
-            coefficients = np.array(model.parameters)
+            pass
         elif isinstance(model, Polynomial2D):
             degree = model.degree
             coefficients = np.zeros((degree + 1, degree + 1))
@@ -41,7 +41,7 @@ class PolynomialConverter(TransformConverterBase):
         if parse_tag_version(tag) >= self._DOMAIN_WINDOW_MIN_VERSION:
             if model.n_inputs == 1:
                 if model.domain is not None:
-                    node["domain"] = model.domain
+                    pass
                 if model.window is not None:
                     node["window"] = model.window
             else:
