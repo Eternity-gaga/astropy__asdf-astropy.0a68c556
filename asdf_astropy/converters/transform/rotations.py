@@ -57,25 +57,26 @@ class RotationSequenceConverter(TransformConverterBase):
     """
     ASDF support for serializing rotation sequence models.
     """
-
-    tags = ("tag:stsci.edu:asdf/transform/rotate_sequence_3d-*",)
-    types = (
-        "astropy.modeling.rotations.RotationSequence3D",
-        "astropy.modeling.rotations.SphericalRotationSequence",
-    )
+    tags = 'tag:stsci.edu:asdf/transform/rotate_sequence_3d-*',
+    types = ('astropy.modeling.rotations.RotationSequence3D',
+        'astropy.modeling.rotations.SphericalRotationSequence')
 
     def to_yaml_tree_transform(self, model, tag, ctx):
         from astropy.modeling import rotations
 
-        node = {"angles": list(model.angles.value)}
-        node["axes_order"] = model.axes_order
-        if isinstance(model, rotations.SphericalRotationSequence):
-            node["rotation_type"] = "spherical"
-        elif isinstance(model, rotations.RotationSequence3D):
-            node["rotation_type"] = "cartesian"
-        else:
-            msg = f"Cannot serialize model of type {type(model)}"
-            raise TypeError(msg)
+        if isinstance(model, rotations.RotationSequence3D):
+            node = {
+                "angles": [parameter_to_value(angle) for angle in model.angles],
+                "axes_order": model.axes_order,
+                "type": "cartesian"
+            }
+        else:  # SphericalRotationSequence
+            node = {
+                "angles": [parameter_to_value(angle) for angle in model.angles],
+                "axes_order": model.axes_order,
+                "type": "spherical"
+            }
+
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
@@ -83,12 +84,8 @@ class RotationSequenceConverter(TransformConverterBase):
 
         angles = node["angles"]
         axes_order = node["axes_order"]
-        rotation_type = node["rotation_type"]
-        if rotation_type == "cartesian":
+
+        if node["type"] == "cartesian":
             return rotations.RotationSequence3D(angles, axes_order=axes_order)
-
-        if rotation_type == "spherical":
+        else:  # spherical
             return rotations.SphericalRotationSequence(angles, axes_order=axes_order)
-
-        msg = f"Unrecognized rotation_type: {rotation_type}"
-        raise ValueError(msg)
