@@ -80,15 +80,10 @@ class RotationSequenceConverter(TransformConverterBase):
 
     def from_yaml_tree_transform(self, node, tag, ctx):
         from astropy.modeling import rotations
-
-        angles = node["angles"]
         axes_order = node["axes_order"]
-        rotation_type = node["rotation_type"]
         if rotation_type == "cartesian":
             return rotations.RotationSequence3D(angles, axes_order=axes_order)
 
         if rotation_type == "spherical":
             return rotations.SphericalRotationSequence(angles, axes_order=axes_order)
-
-        msg = f"Unrecognized rotation_type: {rotation_type}"
         raise ValueError(msg)
