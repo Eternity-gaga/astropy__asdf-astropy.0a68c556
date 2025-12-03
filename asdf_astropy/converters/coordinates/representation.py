@@ -48,6 +48,15 @@ class RepresentationConverter(Converter):
         }
 
     def from_yaml_tree(self, node, tag, ctx):
+        """Convert YAML node back to Astropy representation object"""
         from astropy.coordinates import representation
-
-        return getattr(representation, node["type"])(**node["components"])
+    
+        # Get the class name and components from the YAML node
+        class_name = node["type"]
+        components = node["components"]
+    
+        # Get the actual class from astropy.coordinates.representation
+        representation_class = getattr(representation, class_name)
+    
+        # Create and return the representation object
+        return representation_class(**components)
