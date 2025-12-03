@@ -87,36 +87,47 @@ class TransformConverterBase(Converter):
         """
 
     def to_yaml_tree(self, model, tag, ctx):
-        from astropy.modeling.core import CompoundModel
+        """Convert a model to a YAML tree structure for serialization.
 
+        Parameters
+        ----------
+        model : astropy.modeling.Model
+            The model instance to convert.
+        tag : str
+            The tag identifying the YAML type.
+        ctx : asdf.asdf.SerializationContext
+            The context of the current serialization request.
+
+        Returns
+        -------
+        dict
+            Dictionary containing the model's properties and parameters.
+        """
         node = self.to_yaml_tree_transform(model, tag, ctx)
-
+    
         if model.name is not None:
             node["name"] = model.name
-
-        node["inputs"] = list(model.inputs)
-        node["outputs"] = list(model.outputs)
-
-        # Don't bother serializing analytic inverses provided
-        # by the model:
-        if getattr(model, "_user_inverse", None) is not None:
-            node["inverse"] = model._user_inverse
-
+        
+        if model._n_inputs > 0:
+            node["inputs"] = list(model.inputs)
+        
+        if model._n_outputs > 0:
+            node["outputs"] = list(model.outputs)
+        
         self._serialize_bounding_box(model, node)
-
-        # model / parameter constraints
-        if not isinstance(model, CompoundModel):
-            fixed_nondefaults = {k: f for k, f in model.fixed.items() if f}
-            if fixed_nondefaults:
-                node["fixed"] = fixed_nondefaults
-            bounds_nondefaults = {k: b for k, b in model.bounds.items() if any(b)}
-            if bounds_nondefaults:
-                node["bounds"] = bounds_nondefaults
-
-        # model input_units_equivalencies
-        if not isinstance(model, CompoundModel) and model.input_units_equivalencies:
+    
+        if model.fixed:
+            node["fixed"] = {k: v for k, v in model.fixed.items() if v is True}
+        
+        if model.bounds:
+            node["bounds"] = model.bounds
+        
+        if hasattr(model, "input_units_equivalencies") and model.input_units_equivalencies:
             node["input_units_equivalencies"] = model.input_units_equivalencies
-
+        
+        if hasattr(model, "inverse") and model.inverse is not None:
+            node["inverse"] = model.inverse
+        
         return node
 
     def _serialize_bounding_box(self, model, node):
