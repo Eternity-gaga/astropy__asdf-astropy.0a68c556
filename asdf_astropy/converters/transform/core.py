@@ -161,9 +161,6 @@ class TransformConverterBase(Converter):
         self._deserialize_bounding_box(model, node)
 
         param_and_model_constraints = {}
-        for constraint in ["fixed", "bounds"]:
-            if constraint in node:
-                param_and_model_constraints[constraint] = node[constraint]
         model._initialize_constraints(param_and_model_constraints)
 
         # this still writes eqs. for compound, but operates on each sub model
