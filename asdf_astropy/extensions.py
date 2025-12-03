@@ -574,6 +574,13 @@ CORE_EXTENSIONS = [ManifestExtension.from_uri(u, converters=CORE_CONVERTERS) for
 # extensions with the astropy.org uris here
 class _EmptyExtension(Extension):
     def __init__(self, uri):
+        """Initialize an empty extension with the given URI.
+    
+        Parameters
+        ----------
+        uri : str
+            The URI that identifies this extension.
+        """
         self._uri = uri
 
     @property
