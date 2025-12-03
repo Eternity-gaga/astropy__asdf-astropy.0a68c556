@@ -66,7 +66,7 @@ class FitsConverter(Converter):
 
 
 class AsdfFitsConverter(FitsConverter):
-    tags = ("tag:stsci.edu:asdf/fits/fits-*",)
+    tags = 'tag:stsci.edu:asdf/fits/fits-*',
     types = ()
 
 
