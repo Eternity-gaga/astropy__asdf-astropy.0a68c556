@@ -66,8 +66,6 @@ class RotationSequenceConverter(TransformConverterBase):
 
     def to_yaml_tree_transform(self, model, tag, ctx):
         from astropy.modeling import rotations
-
-        node = {"angles": list(model.angles.value)}
         node["axes_order"] = model.axes_order
         if isinstance(model, rotations.SphericalRotationSequence):
             node["rotation_type"] = "spherical"
@@ -84,8 +82,6 @@ class RotationSequenceConverter(TransformConverterBase):
         angles = node["angles"]
         axes_order = node["axes_order"]
         rotation_type = node["rotation_type"]
-        if rotation_type == "cartesian":
-            return rotations.RotationSequence3D(angles, axes_order=axes_order)
 
         if rotation_type == "spherical":
             return rotations.SphericalRotationSequence(angles, axes_order=axes_order)
