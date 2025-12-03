@@ -3,48 +3,39 @@ from asdf.tags.core.ndarray import NDArrayType
 
 
 class ColumnConverter(Converter):
-    tags = (
-        "tag:stsci.edu:asdf/core/column-*",
-        "tag:stsci.edu:asdf/table/column-*",
-    )
-    types = (
-        "astropy.table.column.Column",
-        "astropy.table.column.MaskedColumn",
-    )
+    tags = ('tag:stsci.edu:asdf/core/column-*',
+        'tag:stsci.edu:asdf/table/column-*')
+    types = 'astropy.table.column.Column', 'astropy.table.column.MaskedColumn'
 
     def to_yaml_tree(self, obj, tag, ctx):
-        node = {"data": obj.data, "name": obj.name}
-
-        if obj.description:
-            node["description"] = obj.description
-
-        if obj.unit:
-            node["unit"] = obj.unit
-
+        """Convert a Column/MaskedColumn to a YAML tree."""
+        node = {
+            'data': NDArrayType(obj.data),
+            'name': obj.name,
+        }
+        
+        if hasattr(obj, 'mask'):
+            node['mask'] = NDArrayType(obj.mask)
+            
         if obj.meta:
-            node["meta"] = obj.meta
-
+            node['meta'] = obj.meta
+            
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
+        """Convert a YAML tree to a Column/MaskedColumn."""
         from astropy.table import Column, MaskedColumn
-        from numpy.ma.core import MaskedArray
-
-        data = node["data"]
-        if isinstance(data, NDArrayType):
-            # TODO: Why doesn't NDArrayType work?  This needs some research
-            # and documentation.
-            data = data._make_array()
-
-        column_class = MaskedColumn if isinstance(data, MaskedArray) else Column
-
-        return column_class(
-            data=data,
-            name=node["name"],
-            description=node.get("description"),
-            unit=node.get("unit"),
-            meta=node.get("meta"),
-        )
+        
+        data = node['data']
+        name = node.get('name', None)
+        meta = node.get('meta', None)
+        
+        if 'mask' in node:
+            column = MaskedColumn(data=data, name=name, mask=node['mask'], meta=meta)
+        else:
+            column = Column(data=data, name=name, meta=meta)
+            
+        return column
 
 
 class AsdfTableConverter(Converter):
