@@ -20,23 +20,6 @@ def _card_to_node(card):
 
 
 class FitsConverter(Converter):
-    def to_yaml_tree(self, obj, tag, ctx):
-        from astropy.table import Table
-
-        node = []
-        for hdu in obj:
-            header_node = [_card_to_node(c) for c in hdu.header.cards]
-            hdu_node = {"header": header_node}
-
-            if hdu.data is not None:
-                if hdu.data.dtype.names is not None:
-                    hdu_node["data"] = Table(hdu.data)
-                else:
-                    hdu_node["data"] = hdu.data
-
-            node.append(hdu_node)
-
-        return node
 
     def from_yaml_tree(self, node, tag, ctx):
         from astropy.io import fits
@@ -63,6 +46,23 @@ class FitsConverter(Converter):
             hdus.append(hdu)
 
         return fits.HDUList(hdus)
+    def to_yaml_tree(self, obj, tag, ctx):
+        from astropy.table import Table
+
+        node = []
+        for hdu in obj:
+            header_node = [_card_to_node(c) for c in hdu.header.cards]
+            hdu_node = {"header": header_node}
+
+            if hdu.data is not None:
+                if hdu.data.dtype.names is not None:
+                    hdu_node["data"] = Table(hdu.data)
+                else:
+                    hdu_node["data"] = hdu.data
+
+            node.append(hdu_node)
+
+        return node
 
 
 class AsdfFitsConverter(FitsConverter):
