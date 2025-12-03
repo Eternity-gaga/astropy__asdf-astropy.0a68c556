@@ -142,7 +142,30 @@ class TransformConverterBase(Converter):
         node["bounding_box"] = ModelBoundingBox.validate(model, bbox, **kwargs)
 
     def _serialize_cbbox(self, model, node):
-        node["bounding_box"] = model.bounding_box
+        """Serialize a compound bounding box for the model.
+    
+        Parameters
+        ----------
+        model : astropy.modeling.Model
+            The model with the compound bounding box to serialize.
+        node : dict
+            The dictionary to store the serialized bounding box in.
+        """
+        from astropy.modeling.bounding_box import CompoundBoundingBox
+    
+        cbbox = model.bounding_box
+        serialized_bboxes = []
+    
+        for bbox in cbbox._bboxes:
+            if len(bbox.ignored) > 0:
+                kwargs = {"_preserve_ignore": True}
+            else:
+                kwargs = {}
+            
+            serialized_bbox = CompoundBoundingBox.validate(model, bbox, **kwargs)
+            serialized_bboxes.append(serialized_bbox)
+    
+        node["bounding_box"] = serialized_bboxes
 
     def from_yaml_tree(self, node, tag, ctx):
         from astropy.modeling.core import CompoundModel
