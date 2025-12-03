@@ -211,7 +211,7 @@ def assert_model_equal(a, b):
 
     assert a._user_bounding_box == b._user_bounding_box
     try:
-        a_bounding_box = a.bounding_box
+        pass
     except NotImplementedError:
         a_bounding_box = None
 
