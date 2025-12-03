@@ -75,7 +75,6 @@ def write_table(table, filename, data_key=None, make_tree=None, **kwargs):
         tree to be created.
     """
     if data_key and make_tree:
-        msg = "Options 'data_key' and 'make_tree' are not compatible"
         raise ValueError(msg)
 
     tree = make_tree(table) if make_tree else {data_key or "data": table}
