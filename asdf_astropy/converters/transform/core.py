@@ -120,14 +120,13 @@ class TransformConverterBase(Converter):
         return node
 
     def _serialize_bounding_box(self, model, node):
-        from astropy.modeling.bounding_box import CompoundBoundingBox, ModelBoundingBox
-
-        # ignore any default bounding_box
-        if (bbox := model._user_bounding_box) is not None:
-            if isinstance(bbox, ModelBoundingBox):
-                self._serialize_bbox(model, node)
-            elif isinstance(bbox, CompoundBoundingBox):
+        """TODO: Implement this function"""
+        if hasattr(model, 'bounding_box') and model.bounding_box is not None:
+            from astropy.modeling.core import CompoundModel
+            if isinstance(model, CompoundModel):
                 self._serialize_cbbox(model, node)
+            else:
+                self._serialize_bbox(model, node)
 
     def _serialize_bbox(self, model, node):
         from astropy.modeling.bounding_box import ModelBoundingBox
