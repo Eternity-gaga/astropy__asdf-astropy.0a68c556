@@ -29,4 +29,7 @@ def get_tag_name(tag):
     -------
     str
     """
-    return tag[tag.rfind("/") + 1 : tag.rfind("-")]
+    last_hyphen = tag.rfind("-")
+    if last_hyphen == -1:
+        return tag
+    return tag[:last_hyphen]
