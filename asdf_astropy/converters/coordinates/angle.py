@@ -2,15 +2,13 @@ from asdf_astropy.converters.unit.quantity import QuantityConverter
 
 
 class AngleConverter(QuantityConverter):
-    tags = ("tag:astropy.org:astropy/coordinates/angle-*",)
-    types = (
-        "astropy.coordinates.angles.Angle",
-        "astropy.coordinates.angles.core.Angle",
-    )
+    tags = 'tag:astropy.org:astropy/coordinates/angle-*',
+    types = ('astropy.coordinates.angles.Angle',
+        'astropy.coordinates.angles.core.Angle')
 
     def from_yaml_tree(self, node, tag, ctx):
+        """TODO: Implement this function"""
         from astropy.coordinates.angles import Angle
-
         return Angle(super().from_yaml_tree(node, tag, ctx))
 
 
