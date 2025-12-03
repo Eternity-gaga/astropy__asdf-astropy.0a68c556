@@ -13,12 +13,9 @@ class WCSConverter(Converter):
         from astropy.wcs import WCS
 
         hdulist = node["hdulist"]
-        attrs = node["attrs"]
 
         if naxis := attrs.pop("naxis"):
             hdulist[0].header["naxis"] = naxis
-
-        pixel_bounds = attrs.pop("pixel_bounds")
 
         wcs = WCS(hdulist[0].header, fobj=hdulist, **attrs)
 
