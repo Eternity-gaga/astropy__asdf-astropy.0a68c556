@@ -59,7 +59,11 @@ class MathFunctionsConverter(TransformConverterBase):
     types = tuple("astropy.modeling.math_functions." + m for m in _MODEL_NAMES)
 
     def to_yaml_tree_transform(self, model, tag, ctx):
-        return {"func_name": model.func.__name__}
+        """Convert a math function model to a YAML tree structure."""
+        # Get the class name and remove 'Ufunc' suffix to get the function name
+        class_name = model.__class__.__name__
+        func_name = class_name[:-5]  # Remove 'Ufunc' (5 characters)
+        return {"func_name": func_name}
 
     def from_yaml_tree_transform(self, node, tag, ctx):
         from astropy.modeling import math_functions
