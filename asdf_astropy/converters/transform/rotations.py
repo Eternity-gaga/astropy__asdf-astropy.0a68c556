@@ -65,17 +65,23 @@ class RotationSequenceConverter(TransformConverterBase):
     )
 
     def to_yaml_tree_transform(self, model, tag, ctx):
+        """TODO: Implement this function"""
         from astropy.modeling import rotations
 
-        node = {"angles": list(model.angles.value)}
-        node["axes_order"] = model.axes_order
-        if isinstance(model, rotations.SphericalRotationSequence):
-            node["rotation_type"] = "spherical"
-        elif isinstance(model, rotations.RotationSequence3D):
-            node["rotation_type"] = "cartesian"
+        if isinstance(model, rotations.RotationSequence3D):
+            rotation_type = "cartesian"
+        elif isinstance(model, rotations.SphericalRotationSequence):
+            rotation_type = "spherical"
         else:
-            msg = f"Cannot serialize model of type {type(model)}"
-            raise TypeError(msg)
+            msg = f"Unrecognized rotation sequence model: {type(model)}"
+            raise ValueError(msg)
+
+        node = {
+            "angles": parameter_to_value(model.angles),
+            "axes_order": model.axes_order,
+            "rotation_type": rotation_type,
+        }
+
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):

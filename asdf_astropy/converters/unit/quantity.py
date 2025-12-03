@@ -32,11 +32,9 @@ class QuantityConverter(Converter):
         copy = None if np.lib.NumpyVersion(np.__version__) >= "2.0.0b1" else False
 
         value = node["value"]
-        dtype = node.get("datatype", None)
         if isinstance(value, NDArrayType):
             # TODO: Why doesn't NDArrayType work?  This needs some research
             # and documentation.
             value = value._make_array()
-            dtype = value.dtype
 
         return Quantity(value, unit=node["unit"], copy=copy, dtype=dtype)
