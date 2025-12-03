@@ -55,34 +55,23 @@ class UnitsMappingConverter(Converter):
     types = ("astropy.modeling.mappings.UnitsMapping",)
 
     def to_yaml_tree(self, model, tag, ctx):
-        node = {}
-
+        """TODO: Implement this function"""
+        node = {
+            "unit_inputs": [
+                {
+                    "name": name,
+                    "unit": str(input_unit),
+                    "allow_dimensionless": model.input_units_allow_dimensionless[name],
+                    "equivalencies": model.input_units_equivalencies.get(name),
+                }
+                for name, input_unit in zip(model.inputs, model.input_units)
+            ],
+            "unit_outputs": [{"unit": str(output_unit)} for output_unit in model.output_units],
+        }
+    
         if model.name is not None:
             node["name"] = model.name
-
-        inputs = []
-        outputs = []
-        for i, o, m in zip(model.inputs, model.outputs, model.mapping):
-            input_ = {
-                "name": i,
-                "allow_dimensionless": model.input_units_allow_dimensionless[i],
-            }
-            if m[0] is not None:
-                input_["unit"] = m[0]
-            if model.input_units_equivalencies is not None and i in model.input_units_equivalencies:
-                input_["equivalencies"] = model.input_units_equivalencies[i]
-            inputs.append(input_)
-
-            output = {
-                "name": o,
-            }
-            if m[-1] is not None:
-                output["unit"] = m[-1]
-            outputs.append(output)
-
-        node["unit_inputs"] = inputs
-        node["unit_outputs"] = outputs
-
+        
         return node
 
     def from_yaml_tree(self, node, tag, ctx):
