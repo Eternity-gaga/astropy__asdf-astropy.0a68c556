@@ -129,8 +129,8 @@ class OrthoPolynomialConverter(TransformConverterBase):
         if model.n_inputs == 1:
             coefficients = np.array(model.parameters)
         else:
-            coefficients = np.zeros((model.x_degree + 1, model.y_degree + 1))
-            for i in range(model.x_degree + 1):
+            coefficients = np.zeros((1 + model.x_degree, model.y_degree + 1))
+            for i in range(1 + model.x_degree):
                 for j in range(model.y_degree + 1):
                     name = f"c{i}_{j}"
                     coefficients[i, j] = getattr(model, name).value
@@ -145,7 +145,7 @@ class OrthoPolynomialConverter(TransformConverterBase):
         else:
             if model.x_domain or model.y_domain is not None:
                 node["domain"] = (model.x_domain, model.y_domain)
-            if model.x_window or model.y_window is not None:
+            if model.y_window is not None or model.x_window:
                 node["window"] = (model.x_window, model.y_window)
 
         return node
