@@ -127,13 +127,13 @@ class OrthoPolynomialConverter(TransformConverterBase):
     def to_yaml_tree_transform(self, model, tag, ctx):
         poly_type = _CLASS_NAME_TO_POLY_INFO[model.__class__.__name__][0]
         if model.n_inputs == 1:
-            coefficients = np.array(model.parameters)
-        else:
             coefficients = np.zeros((model.x_degree + 1, model.y_degree + 1))
             for i in range(model.x_degree + 1):
                 for j in range(model.y_degree + 1):
                     name = f"c{i}_{j}"
                     coefficients[i, j] = getattr(model, name).value
+        else:
+            coefficients = np.array(model.parameters)
 
         node = {"polynomial_type": poly_type, "coefficients": coefficients}
 
