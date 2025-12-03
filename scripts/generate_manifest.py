@@ -11,9 +11,18 @@ import yaml
 
 
 def parse_args():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("schemas_path")
-    parser.add_argument("output_path")
+    """TODO: Implement this function"""
+    parser = argparse.ArgumentParser(
+        description="Create astropy manifest from schema files"
+    )
+    parser.add_argument(
+        "schemas_path",
+        help="Path to directory containing schema files"
+    )
+    parser.add_argument(
+        "output_path",
+        help="Path to output manifest file"
+    )
     return parser.parse_args()
 
 
