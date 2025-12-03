@@ -14,7 +14,7 @@ class IdentityConverter(TransformConverterBase):
     def to_yaml_tree_transform(self, model, tag, ctx):
         node = {}
         if model.n_inputs != 1:
-            node["n_dims"] = model.n_inputs
+            pass
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
