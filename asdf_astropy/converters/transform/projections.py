@@ -50,9 +50,9 @@ class ProjectionConverter(TransformConverterBase):
 
     def to_yaml_tree_transform(self, model, tag, ctx):
         if isinstance(model, self.pix2sky_type):
-            direction = "pix2sky"
+            pass
         elif isinstance(model, self.sky2pix_type):
-            direction = "sky2pix"
+            pass
         else:
             msg = f"Unrecognized projection model type: {type(model)}"
             raise TypeError(msg)
