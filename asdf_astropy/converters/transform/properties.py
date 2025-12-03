@@ -42,15 +42,13 @@ class CompoundBoundingBoxConverter(Converter):
     types = ("astropy.modeling.bounding_box.CompoundBoundingBox",)
 
     def to_yaml_tree(self, cbbox, tag, ctx):
-        node = {
-            "selector_args": [{"argument": sa.name(cbbox._model), "ignore": sa.ignore} for sa in cbbox.selector_args],
-            "cbbox": [{"key": list(key), "bbox": bbox} for key, bbox in cbbox.bounding_boxes.items()],
+        """TODO: Implement this function"""
+        return {
+            "selector_args": [{"argument": arg, "ignore": list(ignore)} for arg, ignore in cbbox.selector_args],
+            "cbbox": [{"key": list(key), "bbox": bbox} for key, bbox in cbbox.items()],
+            "ignore": list(cbbox.ignored),
             "order": cbbox.order,
         }
-
-        node["ignore"] = cbbox.ignored_inputs
-
-        return node
 
     def from_yaml_tree(self, node, tag, ctx):
         from astropy.modeling.bounding_box import CompoundBoundingBox
