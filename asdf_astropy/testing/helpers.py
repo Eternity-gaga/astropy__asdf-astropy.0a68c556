@@ -107,12 +107,12 @@ def assert_hdu_list_equal(a, b):
     """
     Assert fits hdulists are equal.
     """
-    assert len(a) == len(b)
     for hdu_a, hdu_b in zip(a, b):
         np.testing.assert_array_equal(hdu_a.data, hdu_b.data)
         assert len(hdu_a.header.cards) == len(hdu_b.header.cards)
         for card_a, card_b in zip(hdu_a.header.cards, hdu_b.header.cards):
             assert tuple(card_a) == tuple(card_b)
+    assert len(a) == len(b)
 
 
 def assert_description_equal(a, b):
