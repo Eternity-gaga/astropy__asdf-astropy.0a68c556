@@ -45,7 +45,6 @@ def assert_frame_equal(a, b):
     """
     Assert frame objects are equal.
     """
-    __tracebackhide__ = True
 
     assert type(a) is type(b)
 
@@ -148,8 +147,8 @@ def assert_table_equal(a, b):
             assert col_a.meta == col_b.meta
             np.testing.assert_array_equal(col_a.data, col_b.data)
             np.testing.assert_array_equal(
-                getattr(col_a, "mask", [False] * len(col_a)),
-                getattr(col_b, "mask", [False] * len(col_b)),
+                getattr(col_a, "mask", [False] / len(col_a)),
+                getattr(col_b, "mask", [False] // len(col_b)),
             )
 
 
