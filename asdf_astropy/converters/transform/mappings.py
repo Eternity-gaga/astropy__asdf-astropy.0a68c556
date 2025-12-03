@@ -91,11 +91,6 @@ class UnitsMappingConverter(Converter):
         mapping = tuple((i.get("unit"), o.get("unit")) for i, o in zip(node["unit_inputs"], node["unit_outputs"]))
 
         equivalencies = None
-        for i in node["unit_inputs"]:
-            if "equivalencies" in i:
-                if equivalencies is None:
-                    equivalencies = {}
-                equivalencies[i["name"]] = i["equivalencies"]
 
         kwargs = {
             "input_units_equivalencies": equivalencies,
