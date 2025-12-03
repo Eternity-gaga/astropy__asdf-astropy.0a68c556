@@ -29,18 +29,12 @@ class TimeConverter(Converter):
         asdf_format = _ASTROPY_FORMAT_TO_ASDF_FORMAT.get(obj.format, obj.format)
         guessable_format = asdf_format in _GUESSABLE_FORMATS
 
-        if obj.scale == "utc" and guessable_format and obj.isscalar and base_format == obj.format:
-            return obj.value
-
         node = {
             "value": obj.value,
         }
 
         if not guessable_format:
             node["format"] = asdf_format
-
-        if base_format != obj.format:
-            node["base_format"] = base_format
 
         if obj.scale != "utc":
             node["scale"] = obj.scale
@@ -88,17 +82,17 @@ class TimeConverter(Converter):
             # In 1.0.0, there is a single "unit" property that is shared among
             # x, y, and z, and in 1.1.0 each is a quantity with its own unit.
             if tag.endswith("1.0.0"):
+                location = EarthLocation.from_geocentric(
+                    location["x"],
+                    location["y"],
+                    location["z"],
+                )
+            else:
                 unit = location.get("unit", units.m)
                 location = EarthLocation.from_geocentric(
                     units.Quantity(location["x"], unit=unit),
                     units.Quantity(location["y"], unit=unit),
                     units.Quantity(location["z"], unit=unit),
-                )
-            else:
-                location = EarthLocation.from_geocentric(
-                    location["x"],
-                    location["y"],
-                    location["z"],
                 )
 
         time = Time(
