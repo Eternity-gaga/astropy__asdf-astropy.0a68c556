@@ -24,12 +24,16 @@ class UncertaintyConverter:
         return getattr(astropy.nddata, class_name)(node["array"], unit=node.get("unit"))
 
     def to_yaml_tree(self, obj, tag, ctx):
-        node = {
-            "name": self._class_name_to_code[obj.__class__.__name__],
+        """Convert an uncertainty object to a YAML-serializable tree."""
+        class_name = obj.__class__.__name__
+        code = self._class_name_to_code[class_name]
+    
+        tree = {
+            "name": code,
             "array": obj.array,
         }
-
-        if obj.unit is not None:
-            node["unit"] = obj.unit
-
-        return node
+    
+        if hasattr(obj, 'unit') and obj.unit is not None:
+            tree["unit"] = obj.unit
+    
+        return tree
