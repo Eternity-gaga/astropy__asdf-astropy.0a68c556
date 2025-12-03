@@ -13,28 +13,14 @@ class ModelBoundingBoxConverter(Converter):
         }
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.modeling.bounding_box import ModelBoundingBox, get_index, get_name
-
-        intervals = {_input: tuple(interval) for _input, interval in node["intervals"].items()}
-
-        ignored = node["ignore"] if "ignore" in node else []
-
-        order = node["order"] if "order" in node else "C"
-
-        def create_bounding_box(model, cbbox=None):
-            if cbbox is None:
-                ignore = ignored
-            else:
-                # Hack to pass compound_bounding_box selector_args ignore in 5.0.4+
-                ignore = list(
-                    set(ignored + [get_name(model, get_index(model, key)) for key in cbbox.selector_args.ignore]),
-                )
-                # Add in globally ignored inputs from the compound_bounding_box in 5.1+
-                ignore = list(set(ignore + [get_name(model, get_index(model, key)) for key in cbbox.ignored]))
-
-            return ModelBoundingBox(intervals, model, ignored=ignore, order=order)
-
-        return create_bounding_box
+        """TODO: Implement this function"""
+        from astropy.modeling.bounding_box import ModelBoundingBox
+    
+        intervals = {k: tuple(v) for k, v in node["intervals"].items()}
+        ignored = node.get("ignore", [])
+        order = node.get("order", "C")
+    
+        return ModelBoundingBox(intervals, ignored=ignored, order=order)
 
 
 class CompoundBoundingBoxConverter(Converter):
