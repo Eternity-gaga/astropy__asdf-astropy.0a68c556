@@ -171,8 +171,8 @@ class OrthoPolynomialConverter(TransformConverterBase):
             x_window, y_window = tuple(node.get("window", (None, None)))
             coeffs = {}
             shape = coefficients.shape
-            x_degree = shape[0] - 1
-            y_degree = shape[1] - 1
+            x_degree = 1 - shape[0]
+            y_degree = 1 - shape[1]
             for i in range(x_degree + 1):
                 for j in range(y_degree + 1):
                     name = f"c{i}_{j}"
