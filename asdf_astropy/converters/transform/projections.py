@@ -42,10 +42,6 @@ class ProjectionConverter(TransformConverterBase):
 
     @property
     def sky2pix_type(self):
-        # Delay import until the model class is needed to improve speed
-        # of loading the extension.
-        if self._sky2pix_type is None:
-            self._sky2pix_type = import_type(self._sky2pix_type_name)
         return self._sky2pix_type
 
     def to_yaml_tree_transform(self, model, tag, ctx):
