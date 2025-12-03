@@ -224,7 +224,28 @@ class SimpleTransformConverter(TransformConverterBase):
         return self._model_type
 
     def to_yaml_tree_transform(self, model, tag, ctx):
-        return {p: parameter_to_value(getattr(model, p)) for p in model.param_names}
+        """Convert a model's parameters into a dict suitable for ASDF serialization.
+
+        Parameters
+        ----------
+        model : astropy.modeling.Model
+            The model instance to convert.
+        tag : str
+            The tag identifying the YAML type that `astropy.modeling.Model` should be
+            converted into.
+        ctx : asdf.asdf.SerializationContext
+            The context of the current serialization request.
+
+        Returns
+        -------
+        dict
+            Dictionary containing the model's parameter values.
+        """
+        node = {}
+        for param_name in model.param_names:
+            param = getattr(model, param_name)
+            node[param_name] = parameter_to_value(param)
+        return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
         model_type = self.model_type
