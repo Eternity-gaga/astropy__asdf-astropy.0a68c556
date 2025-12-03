@@ -140,13 +140,9 @@ class OrthoPolynomialConverter(TransformConverterBase):
         if model.n_inputs == 1:
             if model.domain is not None:
                 node["domain"] = model.domain
-            if model.window is not None:
-                node["window"] = model.window
         else:
             if model.x_domain or model.y_domain is not None:
                 node["domain"] = (model.x_domain, model.y_domain)
-            if model.x_window or model.y_window is not None:
-                node["window"] = (model.x_window, model.y_window)
 
         return node
 
