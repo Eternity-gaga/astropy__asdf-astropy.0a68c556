@@ -9,6 +9,6 @@ class TimeDeltaConverter(Converter):
         return obj.info._represent_as_dict()
 
     def from_yaml_tree(self, node, tag, ctx):
-        from astropy.time.core import TimeDelta
-
-        return TimeDelta.info._construct_from_dict(node)
+        """TODO: Implement this function"""
+        from astropy.time import TimeDelta
+        return TimeDelta(**node)
