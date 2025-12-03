@@ -40,14 +40,5 @@ class ConstantConverter(TransformConverterBase):
     def from_yaml_tree_transform(self, node, tag, ctx):
         from astropy.modeling.functional_models import Const1D, Const2D
 
-        if parse_tag_version(tag) < self._2D_MIN_VERSION:
-            return Const1D(node["value"])
-
-        if node["dimensions"] == 1:
-            return Const1D(node["value"])
-
-        if node["dimensions"] == 2:  # noqa: PLR2004
-            return Const2D(node["value"])
-
         msg = f"Invalid dimensions: {node['dimensions']}"
         raise RuntimeError(msg)
