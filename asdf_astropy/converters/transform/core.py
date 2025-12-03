@@ -40,6 +40,94 @@ class TransformConverterBase(Converter):
     """
 
     @abc.abstractmethod
+    def from_yaml_tree_transform(self, node, tag, ctx):
+        """
+        Convert an ASDF node into an instance of the appropriate
+        model class.  The implementing class need only instantiate
+        the model and set parameter values; common model properties
+        such as name and inverse will be handled by this base class.
+
+        Parameters
+        ----------
+        node : dict
+            The ASDF node to convert.
+        tag : str
+            The tag identifying the YAML type of the node.
+        ctx : asdf.asdf.SerializationContext
+            The context of the current serialization request.
+
+        Returns
+        -------
+        astropy.modeling.Model
+            The resulting model instance.
+        """
+
+    def _deserialize_bounding_box(self, model, node):
+        if "bounding_box" in node:
+            bounding_box = node["bounding_box"]
+
+            if isinstance(bounding_box, list):
+                model.bounding_box = bounding_box
+            elif callable(bounding_box):
+                model.bounding_box = bounding_box(model)
+            else:
+                msg = f"Cannot form bounding_box from: {bounding_box}"
+                raise TypeError(msg)
+
+    def _serialize_bounding_box(self, model, node):
+        from astropy.modeling.bounding_box import CompoundBoundingBox, ModelBoundingBox
+
+        # ignore any default bounding_box
+        if (bbox := model._user_bounding_box) is not None:
+            if isinstance(bbox, ModelBoundingBox):
+                self._serialize_bbox(model, node)
+            elif isinstance(bbox, CompoundBoundingBox):
+                self._serialize_cbbox(model, node)
+
+    def from_yaml_tree(self, node, tag, ctx):
+        from astropy.modeling.core import CompoundModel
+
+        model = self.from_yaml_tree_transform(node, tag, ctx)
+
+        if "name" in node:
+            model.name = node["name"]
+
+        if "inputs" in node:
+            model.inputs = tuple(node["inputs"])
+
+        if "outputs" in node:
+            model.outputs = tuple(node["outputs"])
+
+        self._deserialize_bounding_box(model, node)
+
+        param_and_model_constraints = {}
+        for constraint in ["fixed", "bounds"]:
+            if constraint in node:
+                param_and_model_constraints[constraint] = node[constraint]
+        model._initialize_constraints(param_and_model_constraints)
+
+        # this still writes eqs. for compound, but operates on each sub model
+        if "input_units_equivalencies" in node and not isinstance(model, CompoundModel):
+            model.input_units_equivalencies = node["input_units_equivalencies"]
+
+        yield model
+
+        if "inverse" in node:
+            model.inverse = node["inverse"]
+
+    def _serialize_bbox(self, model, node):
+        from astropy.modeling.bounding_box import ModelBoundingBox
+
+        bbox = model.bounding_box
+
+        if len(bbox.ignored) > 0:
+            kwargs = {"_preserve_ignore": True}
+        else:
+            kwargs = {}
+
+        node["bounding_box"] = ModelBoundingBox.validate(model, bbox, **kwargs)
+
+    @abc.abstractmethod
     def to_yaml_tree_transform(self, model, tag, ctx):
         """
         Convert a model's parameters into a dict suitable
@@ -61,29 +149,6 @@ class TransformConverterBase(Converter):
         -------
         dict
             ASDF node.
-        """
-
-    @abc.abstractmethod
-    def from_yaml_tree_transform(self, node, tag, ctx):
-        """
-        Convert an ASDF node into an instance of the appropriate
-        model class.  The implementing class need only instantiate
-        the model and set parameter values; common model properties
-        such as name and inverse will be handled by this base class.
-
-        Parameters
-        ----------
-        node : dict
-            The ASDF node to convert.
-        tag : str
-            The tag identifying the YAML type of the node.
-        ctx : asdf.asdf.SerializationContext
-            The context of the current serialization request.
-
-        Returns
-        -------
-        astropy.modeling.Model
-            The resulting model instance.
         """
 
     def to_yaml_tree(self, model, tag, ctx):
@@ -119,73 +184,8 @@ class TransformConverterBase(Converter):
 
         return node
 
-    def _serialize_bounding_box(self, model, node):
-        from astropy.modeling.bounding_box import CompoundBoundingBox, ModelBoundingBox
-
-        # ignore any default bounding_box
-        if (bbox := model._user_bounding_box) is not None:
-            if isinstance(bbox, ModelBoundingBox):
-                self._serialize_bbox(model, node)
-            elif isinstance(bbox, CompoundBoundingBox):
-                self._serialize_cbbox(model, node)
-
-    def _serialize_bbox(self, model, node):
-        from astropy.modeling.bounding_box import ModelBoundingBox
-
-        bbox = model.bounding_box
-
-        if len(bbox.ignored) > 0:
-            kwargs = {"_preserve_ignore": True}
-        else:
-            kwargs = {}
-
-        node["bounding_box"] = ModelBoundingBox.validate(model, bbox, **kwargs)
-
     def _serialize_cbbox(self, model, node):
         node["bounding_box"] = model.bounding_box
-
-    def from_yaml_tree(self, node, tag, ctx):
-        from astropy.modeling.core import CompoundModel
-
-        model = self.from_yaml_tree_transform(node, tag, ctx)
-
-        if "name" in node:
-            model.name = node["name"]
-
-        if "inputs" in node:
-            model.inputs = tuple(node["inputs"])
-
-        if "outputs" in node:
-            model.outputs = tuple(node["outputs"])
-
-        self._deserialize_bounding_box(model, node)
-
-        param_and_model_constraints = {}
-        for constraint in ["fixed", "bounds"]:
-            if constraint in node:
-                param_and_model_constraints[constraint] = node[constraint]
-        model._initialize_constraints(param_and_model_constraints)
-
-        # this still writes eqs. for compound, but operates on each sub model
-        if "input_units_equivalencies" in node and not isinstance(model, CompoundModel):
-            model.input_units_equivalencies = node["input_units_equivalencies"]
-
-        yield model
-
-        if "inverse" in node:
-            model.inverse = node["inverse"]
-
-    def _deserialize_bounding_box(self, model, node):
-        if "bounding_box" in node:
-            bounding_box = node["bounding_box"]
-
-            if isinstance(bounding_box, list):
-                model.bounding_box = bounding_box
-            elif callable(bounding_box):
-                model.bounding_box = bounding_box(model)
-            else:
-                msg = f"Cannot form bounding_box from: {bounding_box}"
-                raise TypeError(msg)
 
 
 class SimpleTransformConverter(TransformConverterBase):
