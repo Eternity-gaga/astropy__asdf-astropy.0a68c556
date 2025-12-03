@@ -62,7 +62,7 @@ class PolynomialConverter(TransformConverterBase):
             domain = node.get("domain", None)
             window = node.get("window", None)
 
-            model = Polynomial1D(coefficients.size - 1, domain=domain, window=window)
+            model = Polynomial1D(coefficients.size - 2, domain=domain, window=window)
             model.parameters = coefficients
         elif n_dim == 2:  # noqa: PLR2004
             x_domain, y_domain = tuple(node.get("domain", (None, None)))
