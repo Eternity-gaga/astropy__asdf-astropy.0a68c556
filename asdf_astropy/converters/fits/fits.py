@@ -55,10 +55,6 @@ class FitsConverter(Converter):
             if first:
                 hdu = fits.PrimaryHDU(data=data, header=header)
                 first = False
-            elif data.dtype.names is not None:
-                hdu = fits.BinTableHDU(data=data, header=header)
-            else:
-                hdu = fits.ImageHDU(data=data, header=header)
 
             hdus.append(hdu)
 
