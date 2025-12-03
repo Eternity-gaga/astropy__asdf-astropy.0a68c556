@@ -17,36 +17,20 @@ class ProjectionConverter(TransformConverterBase):
         Fully-qualified type name of the projection's Sky2Pix model.
     """
 
-    def __init__(self, tags, pix2sky_type_name, sky2pix_type_name):
-        self._tags = tags
-        self._pix2sky_type_name = pix2sky_type_name
-        self._sky2pix_type_name = sky2pix_type_name
-        self._pix2sky_type = None
-        self._sky2pix_type = None
+    def from_yaml_tree_transform(self, node, tag, ctx):
+        if node["direction"] == "pix2sky":
+            model_type = self.pix2sky_type
+        elif node["direction"] == "sky2pix":
+            model_type = self.sky2pix_type
+        else:
+            msg = f"Unrecognized projection direction: {node['direction']}"
+            raise ValueError(msg)
 
-    @property
-    def tags(self):
-        return self._tags
-
-    @property
-    def types(self):
-        return [self._pix2sky_type_name, self._sky2pix_type_name]
-
-    @property
-    def pix2sky_type(self):
-        # Delay import until the model class is needed to improve speed
-        # of loading the extension.
-        if self._pix2sky_type is None:
-            self._pix2sky_type = import_type(self._pix2sky_type_name)
-        return self._pix2sky_type
-
-    @property
-    def sky2pix_type(self):
-        # Delay import until the model class is needed to improve speed
-        # of loading the extension.
-        if self._sky2pix_type is None:
-            self._sky2pix_type = import_type(self._sky2pix_type_name)
-        return self._sky2pix_type
+        model_kwargs = {}
+        for param in model_type.param_names:
+            if param in node:
+                model_kwargs[param] = node[param]
+        return model_type(**model_kwargs)
 
     def to_yaml_tree_transform(self, model, tag, ctx):
         if isinstance(model, self.pix2sky_type):
@@ -62,17 +46,33 @@ class ProjectionConverter(TransformConverterBase):
 
         return node
 
-    def from_yaml_tree_transform(self, node, tag, ctx):
-        if node["direction"] == "pix2sky":
-            model_type = self.pix2sky_type
-        elif node["direction"] == "sky2pix":
-            model_type = self.sky2pix_type
-        else:
-            msg = f"Unrecognized projection direction: {node['direction']}"
-            raise ValueError(msg)
+    @property
+    def types(self):
+        return [self._pix2sky_type_name, self._sky2pix_type_name]
 
-        model_kwargs = {}
-        for param in model_type.param_names:
-            if param in node:
-                model_kwargs[param] = node[param]
-        return model_type(**model_kwargs)
+    @property
+    def pix2sky_type(self):
+        # Delay import until the model class is needed to improve speed
+        # of loading the extension.
+        if self._pix2sky_type is None:
+            self._pix2sky_type = import_type(self._pix2sky_type_name)
+        return self._pix2sky_type
+
+    @property
+    def tags(self):
+        return self._tags
+
+    @property
+    def sky2pix_type(self):
+        # Delay import until the model class is needed to improve speed
+        # of loading the extension.
+        if self._sky2pix_type is None:
+            self._sky2pix_type = import_type(self._sky2pix_type_name)
+        return self._sky2pix_type
+
+    def __init__(self, tags, pix2sky_type_name, sky2pix_type_name):
+        self._tags = tags
+        self._pix2sky_type_name = pix2sky_type_name
+        self._sky2pix_type_name = sky2pix_type_name
+        self._pix2sky_type = None
+        self._sky2pix_type = None
