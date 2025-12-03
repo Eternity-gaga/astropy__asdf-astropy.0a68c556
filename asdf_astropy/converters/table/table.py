@@ -97,18 +97,27 @@ class AstropyTableConverter(Converter):
 
 
 class NdarrayMixinConverter(Converter):
-    tags = ("tag:astropy.org:astropy/table/ndarraymixin-*",)
-    types = ("astropy.table.ndarray_mixin.NdarrayMixin",)
+    tags = 'tag:astropy.org:astropy/table/ndarraymixin-*',
+    types = 'astropy.table.ndarray_mixin.NdarrayMixin',
 
     def to_yaml_tree(self, obj, tag, ctx):
-        import numpy as np
-
-        return {"array": np.asarray(obj)}
+        """Convert NdarrayMixin to YAML tree"""
+        node = {'data': obj.data}
+        if hasattr(obj, 'meta') and obj.meta:
+            node['meta'] = obj.meta
+        return node
 
     def from_yaml_tree(self, node, tag, ctx):
+        """Convert YAML tree to NdarrayMixin"""
         from astropy.table import NdarrayMixin
-
-        arr = node["array"]
-
-        # this will trigger reading the ASDF block that contains the array data
-        return arr.view(NdarrayMixin)
+        from numpy.ma.core import MaskedArray
+        
+        data = node['data']
+        if isinstance(data, NDArrayType):
+            data = data._make_array()
+            
+        result = NdarrayMixin(data)
+        if 'meta' in node:
+            result.meta = node['meta']
+            
+        return result
