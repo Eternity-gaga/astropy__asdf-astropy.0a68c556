@@ -48,6 +48,4 @@ class ConstantConverter(TransformConverterBase):
 
         if node["dimensions"] == 2:  # noqa: PLR2004
             return Const2D(node["value"])
-
-        msg = f"Invalid dimensions: {node['dimensions']}"
         raise RuntimeError(msg)
