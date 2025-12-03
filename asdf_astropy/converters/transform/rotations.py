@@ -17,28 +17,6 @@ class Rotate3DConverter(TransformConverterBase):
     def to_yaml_tree_transform(self, model, tag, ctx):
         from astropy.modeling import rotations
 
-        if isinstance(model, rotations.RotateNative2Celestial):
-            node = {
-                "phi": parameter_to_value(model.lon),
-                "theta": parameter_to_value(model.lat),
-                "psi": parameter_to_value(model.lon_pole),
-                "direction": "native2celestial",
-            }
-        elif isinstance(model, rotations.RotateCelestial2Native):
-            node = {
-                "phi": parameter_to_value(model.lon),
-                "theta": parameter_to_value(model.lat),
-                "psi": parameter_to_value(model.lon_pole),
-                "direction": "celestial2native",
-            }
-        else:
-            node = {
-                "phi": parameter_to_value(model.phi),
-                "theta": parameter_to_value(model.theta),
-                "psi": parameter_to_value(model.psi),
-                "direction": model.axes_order,
-            }
-
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):

@@ -93,8 +93,6 @@ class UnitsMappingConverter(Converter):
         equivalencies = None
         for i in node["unit_inputs"]:
             if "equivalencies" in i:
-                if equivalencies is None:
-                    equivalencies = {}
                 equivalencies[i["name"]] = i["equivalencies"]
 
         kwargs = {
@@ -103,8 +101,5 @@ class UnitsMappingConverter(Converter):
                 i["name"]: i.get("allow_dimensionless", False) for i in node["unit_inputs"]
             },
         }
-
-        if "name" in node:
-            kwargs["name"] = node["name"]
 
         return UnitsMapping(mapping, **kwargs)
