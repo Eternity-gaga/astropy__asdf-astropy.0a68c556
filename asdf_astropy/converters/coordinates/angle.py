@@ -15,13 +15,12 @@ class AngleConverter(QuantityConverter):
 
 
 class LatitudeConverter(QuantityConverter):
-    tags = ("tag:astropy.org:astropy/coordinates/latitude-*",)
-    types = (
-        "astropy.coordinates.angles.Latitude",
-        "astropy.coordinates.angles.core.Latitude",
-    )
+    tags = 'tag:astropy.org:astropy/coordinates/latitude-*',
+    types = ('astropy.coordinates.angles.Latitude',
+        'astropy.coordinates.angles.core.Latitude')
 
     def from_yaml_tree(self, node, tag, ctx):
+        """TODO: Implement this function"""
         from astropy.coordinates.angles import Latitude
 
         return Latitude(super().from_yaml_tree(node, tag, ctx))
