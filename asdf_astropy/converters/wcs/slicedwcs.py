@@ -15,7 +15,6 @@ class SlicedWCSConverter(Converter):
         return SlicedLowLevelWCS(wcs, slice_array)
 
     def to_yaml_tree(self, sl, tag, ctx):
-        slices_array = []
 
         for s in sl._slices_array:
             if isinstance(s, slice):
