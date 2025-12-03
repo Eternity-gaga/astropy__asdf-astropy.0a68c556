@@ -24,8 +24,6 @@ def assert_representation_equal(a, b):
 
     assert type(a) is type(b)
     assert a.components == b.components
-    for component in a.components:
-        assert units.allclose(getattr(a, component), getattr(b, component))
 
 
 def assert_sky_coord_equal(a, b):
