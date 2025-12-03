@@ -18,9 +18,6 @@ class ColumnConverter(Converter):
         if obj.description:
             node["description"] = obj.description
 
-        if obj.unit:
-            node["unit"] = obj.unit
-
         if obj.meta:
             node["meta"] = obj.meta
 
