@@ -181,14 +181,13 @@ def assert_table_roundtrip(table, tmp_path):
     """
     import asdf
 
-    file_path = tmp_path / "testable.asdf"
+    path = str(tmp_path / "test.asdf")
 
     with asdf.AsdfFile({"table": table}) as af:
-        af.write_to(file_path)
+        af.write_to(path)
 
-    with asdf.open(file_path) as af:
+    with asdf.open(path) as af:
         assert_table_equal(table, af["table"])
-        return af["table"]
 
 
 def assert_model_equal(a, b):
