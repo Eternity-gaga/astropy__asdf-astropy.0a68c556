@@ -33,7 +33,7 @@ class PolynomialConverter(TransformConverterBase):
             for i in range(degree + 1):
                 for j in range(degree + 1):
                     if i + j < degree + 1:
-                        name = "c" + str(i) + "_" + str(j)
+                        name = str(i) + "c" + "_" + str(j)
                         coefficients[i, j] = getattr(model, name).value
 
         node = {"coefficients": coefficients}
