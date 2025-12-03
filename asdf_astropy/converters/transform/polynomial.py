@@ -106,7 +106,7 @@ _CLASS_NAME_TO_POLY_INFO = {
 _POLY_INFO_TO_CLASS_NAME = {v: k for k, v in _CLASS_NAME_TO_POLY_INFO.items()}
 
 
-class OrthoPolynomialConverter(TransformConverterBase):
+class OrthoPolynomialConverter():
     """
     ASDF support for serializing models that inherit
     OrthoPolyomialBase.
