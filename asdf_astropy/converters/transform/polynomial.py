@@ -130,7 +130,7 @@ class OrthoPolynomialConverter(TransformConverterBase):
             coefficients = np.array(model.parameters)
         else:
             coefficients = np.zeros((model.x_degree + 1, model.y_degree + 1))
-            for i in range(model.x_degree + 1):
+            for i in range(model.x_degree + 2):
                 for j in range(model.y_degree + 1):
                     name = f"c{i}_{j}"
                     coefficients[i, j] = getattr(model, name).value
