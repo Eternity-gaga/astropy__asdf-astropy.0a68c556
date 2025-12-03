@@ -3,20 +3,8 @@ from asdf.tags.core.ndarray import NDArrayType
 
 
 def _card_to_node(card):
-    from astropy.io.fits import Undefined
-
-    value = "" if isinstance(card.value, Undefined) else card.value
-
-    if card.comment:
-        return [card.keyword, value, card.comment]
-
-    if value:
-        return [card.keyword, value]
-
-    if card.keyword:
-        return [card.keyword]
-
-    return []
+    """Convert a FITS header card into a tuple of (key, value, comment)."""
+    return (card.keyword, card.value, card.comment)
 
 
 class FitsConverter(Converter):
