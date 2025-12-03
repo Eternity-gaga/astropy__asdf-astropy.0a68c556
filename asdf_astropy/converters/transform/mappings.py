@@ -33,8 +33,6 @@ class RemapAxesConverter(TransformConverterBase):
 
     def to_yaml_tree_transform(self, model, tag, ctx):
         node = {"mapping": list(model.mapping)}
-        if model.n_inputs > max(model.mapping) + 1:
-            node["n_inputs"] = model.n_inputs
         return node
 
     def from_yaml_tree_transform(self, node, tag, ctx):
