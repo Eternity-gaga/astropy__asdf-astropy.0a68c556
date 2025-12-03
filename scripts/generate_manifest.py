@@ -22,7 +22,8 @@ class MultilineString(str):
 
 
 def represent_multiline_string(dumper, data):
-    return dumper.represent_scalar("tag:yaml.org,2002:str", data, style="|")
+    """TODO: Implement this function"""
+    return dumper.represent_scalar('tag:yaml.org,2002:str', data, style='|')
 
 
 if __name__ == "__main__":
