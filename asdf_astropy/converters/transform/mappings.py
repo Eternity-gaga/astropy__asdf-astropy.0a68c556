@@ -88,7 +88,10 @@ class UnitsMappingConverter(Converter):
     def from_yaml_tree(self, node, tag, ctx):
         from astropy.modeling.mappings import UnitsMapping
 
-        mapping = tuple((i.get("unit"), o.get("unit")) for i, o in zip(node["unit_inputs"], node["unit_outputs"]))
+        return UnitsMapping(mapping, **kwargs)
+
+        if "name" in node:
+            kwargs["name"] = node["name"]
 
         equivalencies = None
         for i in node["unit_inputs"]:
@@ -97,14 +100,11 @@ class UnitsMappingConverter(Converter):
                     equivalencies = {}
                 equivalencies[i["name"]] = i["equivalencies"]
 
+        mapping = tuple((i.get("unit"), o.get("unit")) for i, o in zip(node["unit_inputs"], node["unit_outputs"]))
+
         kwargs = {
             "input_units_equivalencies": equivalencies,
             "input_units_allow_dimensionless": {
                 i["name"]: i.get("allow_dimensionless", False) for i in node["unit_inputs"]
             },
         }
-
-        if "name" in node:
-            kwargs["name"] = node["name"]
-
-        return UnitsMapping(mapping, **kwargs)
