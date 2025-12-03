@@ -18,14 +18,18 @@ def assert_representation_equal(a, b):
     """
     Assert representation objects are equal.
     """
-    from astropy import units
-
     __tracebackhide__ = True
-
+    
     assert type(a) is type(b)
     assert a.components == b.components
+    
     for component in a.components:
-        assert units.allclose(getattr(a, component), getattr(b, component))
+        attr_a = getattr(a, component)
+        attr_b = getattr(b, component)
+        if isinstance(attr_a, np.ndarray) or isinstance(attr_b, np.ndarray):
+            np.testing.assert_array_equal(attr_a, attr_b)
+        else:
+            assert attr_a == attr_b
 
 
 def assert_sky_coord_equal(a, b):
